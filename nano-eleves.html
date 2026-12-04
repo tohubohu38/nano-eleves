@@ -1906,6 +1906,11 @@ window.NINO_CONFIG = {
   .setver #setmajmsg.ok { color: #30d158; } .setver #setmajmsg.ko { color: #ff9f0a; }
   .ngbub .ngvis .ngdebut { float: right; margin: -2px 6px 0 6px; padding: 2px 8px; border: 0; border-radius: 999px; background: #f2f2f7; color: #636366; font: 700 11px system-ui, sans-serif; cursor: pointer; }
   .ngbub .ngvis .ngdebut:hover { background: #e5e5ea; color: #1c1c1e; }
+  .ngbub .ngchap { display: flex; gap: 4px; margin: 0 34px 6px 0; }
+  .ngbub .ngchap button { flex: 1; min-width: 0; height: 22px; padding: 0; border: 0; border-radius: 999px; background: #e5e5ea; color: #8e8e93; font: 800 11px system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+  .ngbub .ngchap button:hover { transform: scale(1.12); background: #d1d1d6; color: #1c1c1e; }
+  .ngbub .ngchap button.fait { background: #30d158; color: #fff; }
+  .ngbub .ngchap button.cur { background: #ff3b30; color: #fff; flex: 1.6; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff3b30; }
   @media (max-width: 640px) { :root { --hw: 112px; } .th .db { display: none; } }
 </style>
 </head>
@@ -12332,6 +12337,7 @@ async function ngGuide(k) {
   const G = GUIDES[k], run = ++NG.run; ngShow(true); NG.peeked = true; NG.pcVu = false; // déjà dans une aide : plus besoin de proposer
   const vtete = visiteTete();
   if (G.need > 1 && nbClips() > 0 && nbClips() < G.need) { ngBulle('<p>Il faut au moins ' + G.need + ' sons dans ton montage.</p>' + ngBtn('import', '📂 Importer un autre fichier son') + ngBtn('x', 'Fermer ✕', 'ngfin'), null); return; }
+  if (G.need && !nbClips() && NG.vis) { ngRings(null); ngBulle(vtete + '<p>Il faut d’abord un son. On en importe un ?</p>' + ngBtn('vc:3', '🎵 Oui : chapitre 3, Mettre du son', 'ngoui') + ngBtn('vstop', 'J’arrête là', 'ngfin'), null); return; }
   if (G.need && !nbClips()) { ngBulle('<p>Il faut d’abord un son. On en importe un ?</p>' + ngBtn('import', '📂 Oui, importer un fichier son') + ngBtn('x', 'Fermer ✕', 'ngfin'), null); return; }
   let avant = ''; const vus = new Set();   // petit message quand on revient en arrière
   for (let i = 0; i < G.steps.length; i++) {
@@ -12384,6 +12390,8 @@ $('ngbub').addEventListener('click', (e) => {
   if (k === 'demo') { if (NG.st && NG.st.demo) demoJouer(NG.st.demo); }
   else if (k === 'tutos') { ngFin(); $('etutos').click(); }   // les tutos vidéo (à part, pour le moment)
   else if (k === 'next') { if (NG.next) NG.next(); }
+  else if (k.startsWith('vc:')) { visiteSauve(VISITE.findIndex((x) => x.c === +k.slice(3))); visiteLancer(); }
+  else if (k === 'vchaps') visiteChapitres();
   else if (k === 'vgo') visiteLancer(); else if (k === 'vrestart' || k === 'vdebut') { visiteSauve(0); visiteLancer(); }
   else if (k === 'vskip') { visiteSauve(VIS.i + 1); visiteLancer(); } else if (k === 'vstop') visiteStop();
   else if (k === 'vlater') ngFin(); else if (k === 'vnon') { visiteSauve('non'); ngFin(); }
@@ -12812,9 +12820,21 @@ function visiteSauve(v) { VIS.i = v; try { localStorage.setItem('nino-visite', S
 const visiteEnCours = () => typeof VIS.i === 'number' && VIS.i > 0 && VIS.i < VISITE.length;
 function visiteTete() {
   if (!NG.vis) return '';
-  const debut = '<button type="button" class="ngdebut" data-g="vdebut" title="Recommencer la visite guidée au début">⏮ Recommencer</button>';
-  if (NG.visSub === 'bonus') return '<p class="ngvis">' + debut + '🧭 Visite · Bonus</p>';
-  const it = VISITE[VIS.i]; return it ? '<p class="ngvis">' + debut + '🧭 Chapitre ' + it.c + ' sur 8 · ' + VCHAP[it.c] + '</p>' : '';
+  const it = VISITE[VIS.i]; if (!it) return '';
+  return visiteFrise(it.c) + '<p class="ngvis">🧭 Chapitre ' + it.c + ' sur 8 · ' + VCHAP[it.c] + (NG.visSub === 'bonus' ? ' · Bonus' : '') + '</p>';
+}
+// la frise des 8 chapitres : où on en est (rouge), ce qui est fait (vert ✓) ; un clic va au chapitre
+function visiteFrise(cur) {
+  let h = '<div class="ngchap" role="group" aria-label="Chapitres de la visite">';
+  for (let c = 1; c <= 8; c++) h += '<button type="button" data-g="vc:' + c + '" class="' + (c === cur ? 'cur' : c < cur ? 'fait' : '') + '" title="Chapitre ' + c + ' : ' + VCHAP[c] + '" aria-label="Chapitre ' + c + ' : ' + VCHAP[c] + (c === cur ? ' (en cours)' : c < cur ? ' (fait)' : '') + '">' + (c < cur ? '✓' : c) + '</button>';
+  return h + '</div>';
+}
+function visiteChapitres() {   // la liste des chapitres, pour en choisir un
+  NG.run++; NG.vis = false; NG.visSub = null; ngShow(true); ngRings(null);
+  const cur = visiteEnCours() ? VISITE[VIS.i].c : VIS.i === 'fini' ? 9 : 0;
+  let h = '<button type="button" class="ngfermehaut" data-g="x" aria-label="Fermer">Fermer ✕</button><p class="ngq">Visite guidée : choisis un chapitre</p>';
+  for (let c = 1; c <= 8; c++) h += ngBtn('vc:' + c, (c < cur ? '<span class="ngok">✓</span> ' : c === cur ? '▶ ' : '') + c + '. ' + VCHAP[c], c === cur ? 'ngoui' : '');
+  ngBulle(h, null, null, true);
 }
 function visiteAvance() { if (NG.visSub === 'bonus' || NG.visFait) return; NG.visFait = true; visiteSauve(VIS.i + 1); }
 function visiteBoutons() {
@@ -12856,8 +12876,8 @@ function visiteLancer() {
   ngGuide(it.k);
 }
 function visiteBoutonMenu() {
-  return visiteEnCours() ? ngBtn('vgo', '🧭 Reprendre la visite guidée (chapitre ' + VISITE[VIS.i].c + ' : ' + VCHAP[VISITE[VIS.i].c] + ')', 'ngoui') + ngBtn('vrestart', '🧭 Recommencer la visite au début')
-    : ngBtn('vrestart', '🧭 Visite guidée : de A à Z, jusqu’à l’envoi à tes profs', 'ngoui');
+  return (visiteEnCours() ? ngBtn('vgo', '🧭 Reprendre la visite guidée (chapitre ' + VISITE[VIS.i].c + ' : ' + VCHAP[VISITE[VIS.i].c] + ')', 'ngoui')
+    : ngBtn('vrestart', '🧭 Visite guidée : de A à Z, jusqu’à l’envoi à tes profs', 'ngoui')) + ngBtn('vchaps', '📖 Aller à un chapitre de la visite');
 }
 // première ouverture : le bonhomme propose la visite (devant la fenêtre des projets si elle est ouverte)
 { const essai = () => {
@@ -12881,12 +12901,18 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '1.3';
+const NANO_VERSION = '1.4';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+// lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)
+const MAJ_API = 'https://api.github.com/repos/tohubohu38/nano-eleves/contents/';
+async function majFichier(nom) {
+  try { const r = await fetch(MAJ_API + nom + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw' } }); if (r.ok) return r; } catch (e) {}
+  const r = await fetch(MAJ_URL + nom + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r;
+}
 async function majVerifier() {
   if (location.protocol === 'http:' && /^(127\.|localhost)/.test(location.hostname) && !/[?&]majtest/.test(location.search)) return;   // essais en local
-  let v; try { const r = await fetch(MAJ_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; v = await r.json(); } catch (e) { return; }
+  let v; try { v = await (await majFichier('version.json')).json(); } catch (e) { return; }
   if (!v || !v.version || !majPlusRecente(v.version, NANO_VERSION)) return;
   let plusTard = ''; try { plusTard = localStorage.getItem('nanoMajPlusTard') || ''; } catch (e) {}
   if (plusTard === v.version + '|' + new Date().toISOString().slice(0, 10)) return;   // « Plus tard » : on redemande demain
@@ -12904,7 +12930,7 @@ function majBandeau(v) {
   b.querySelector('.majdl').onclick = async (e) => {
     const bt = e.currentTarget; bt.disabled = true; bt.textContent = 'Téléchargement…';
     try {
-      const r = await fetch(MAJ_URL + 'nano-eleves.html?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
+      const r = await majFichier('nano-eleves.html');
       const blob = new Blob([await r.arrayBuffer()], { type: 'text/html' }), a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = 'nano-eleves.html'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       b.querySelector('.majtx').innerHTML = '<b>✔ Nouveau Nano téléchargé</b><ol><li>Ferme Nano.</li><li>Va dans « Téléchargements » et prends <b>nano-eleves.html</b>.</li><li>Mets-le à la place de l’ancien, <b>au même endroit</b>, avec <b>le même nom</b> (accepte de remplacer).</li><li>Rouvre Nano : tu retrouves tes projets.</li></ol>';
@@ -12926,7 +12952,7 @@ setTimeout(majVerifier, 4000);
 $('setver').textContent = 'Nano version ' + NANO_VERSION;
 $('setmaj').addEventListener('click', async () => {
   const m = $('setmajmsg'), bt = $('setmaj'); bt.disabled = true; m.className = ''; m.textContent = 'Recherche…';
-  let v = null; try { const r = await fetch(MAJ_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = await r.json(); } catch (e) {}
+  let v = null; try { v = await (await majFichier('version.json')).json(); } catch (e) {}
   bt.disabled = false;
   if (!v || !v.version) { m.className = 'ko'; m.textContent = 'Impossible de vérifier : es-tu connecté à Internet ?'; return; }
   if (!majPlusRecente(v.version, NANO_VERSION)) { m.className = 'ok'; m.textContent = '✔ Tu as la dernière version.'; return; }

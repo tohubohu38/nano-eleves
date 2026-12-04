@@ -1,7 +1,8 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "nouveautes": [
-    "Visite guidée : bouton « ⏮ Recommencer » à tout moment",
-    "La version de Nano et « Vérifier les mises à jour » dans ⚙️ Réglages"
+    "Visite guidée : une frise des chapitres pour voir où tu en es et y aller d'un clic",
+    "Aide : « Aller à un chapitre de la visite »",
+    "Mises à jour trouvées plus vite"
   ]
 }
