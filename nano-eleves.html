@@ -1907,7 +1907,11 @@ window.NINO_CONFIG = {
   .ngbub .ngvis .ngdebut { float: right; margin: -2px 6px 0 6px; padding: 2px 8px; border: 0; border-radius: 999px; background: #f2f2f7; color: #636366; font: 700 11px system-ui, sans-serif; cursor: pointer; }
   .ngbub .ngvis .ngdebut:hover { background: #e5e5ea; color: #1c1c1e; }
   .ngbub .ngchap { display: flex; gap: 4px; margin: 0 34px 6px 0; }
-  .ngbub .ngchap button { flex: 1; min-width: 0; height: 22px; padding: 0; border: 0; border-radius: 999px; background: #e5e5ea; color: #8e8e93; font: 800 11px system-ui, sans-serif; cursor: pointer; transition: transform .12s; }
+  .ngbub .ngchap button { flex: 1; min-width: 0; height: 26px; padding: 0; border: 0; border-radius: 999px; background: #e5e5ea; color: #8e8e93; font: 800 13px system-ui, sans-serif; cursor: pointer; transition: transform .12s; filter: grayscale(.6); }
+  .ngbub .ngchap button.fait, .ngbub .ngchap button.cur { filter: none; }
+  .ngbub .ngchap .ngchapbt { flex: 0 0 auto; padding: 0 9px; margin-left: 4px; background: #5e5ce6; color: #fff; font-size: 11.5px; filter: none; white-space: nowrap; }
+  .ngbub .ngchap .ngchapbt:hover { background: #4b49c9; color: #fff; }
+  .ngbub .ngencours { font-size: 12px; opacity: .9; margin-left: 4px; }
   .ngbub .ngchap button:hover { transform: scale(1.12); background: #d1d1d6; color: #1c1c1e; }
   .ngbub .ngchap button.fait { background: #30d158; color: #fff; }
   .ngbub .ngchap button.cur { background: #ff3b30; color: #fff; flex: 1.6; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff3b30; }
@@ -12793,6 +12797,7 @@ function declic(chs, niv, sr) {
 // ================= Visite guidée : de l'ouverture de Nano jusqu'à l'envoi aux profs =================
 // une suite d'aides déjà faites, par chapitres. Nano retient où l'élève s'est arrêté (« Reprendre la visite »).
 const VCHAP = ['', 'Créer ton projet', 'Trouver une musique', 'Mettre du son', 'Écouter', 'Se déplacer', 'Le montage', 'Créer ton MP3', 'Envoyer à tes profs', 'Fin'];
+const VICO = ['', '📁', '🎵', '📥', '🎧', '🔍', '✂️', '💾', '☁️'];   // l'image de chaque chapitre (frise et liste)
 const VISITE = [
   { c: 1, k: 'projet', skip: () => !!EP.dir }, { c: 1, k: 'sauver' },
   { c: 2, k: 'table' },
@@ -12826,14 +12831,15 @@ function visiteTete() {
 // la frise des 8 chapitres : où on en est (rouge), ce qui est fait (vert ✓) ; un clic va au chapitre
 function visiteFrise(cur) {
   let h = '<div class="ngchap" role="group" aria-label="Chapitres de la visite">';
-  for (let c = 1; c <= 8; c++) h += '<button type="button" data-g="vc:' + c + '" class="' + (c === cur ? 'cur' : c < cur ? 'fait' : '') + '" title="Chapitre ' + c + ' : ' + VCHAP[c] + '" aria-label="Chapitre ' + c + ' : ' + VCHAP[c] + (c === cur ? ' (en cours)' : c < cur ? ' (fait)' : '') + '">' + (c < cur ? '✓' : c) + '</button>';
-  return h + '</div>';
+  for (let c = 1; c <= 8; c++) h += '<button type="button" data-g="vc:' + c + '" class="' + (c === cur ? 'cur' : c < cur ? 'fait' : '') + '" title="Chapitre ' + c + ' : ' + VCHAP[c] + '" aria-label="Chapitre ' + c + ' : ' + VCHAP[c] + (c === cur ? ' (en cours)' : c < cur ? ' (fait)' : '') + '">' + VICO[c] + '</button>';
+  return h + '<button type="button" class="ngchapbt" data-g="vchaps" title="Voir tous les chapitres">📖 Chapitres</button></div>';
 }
 function visiteChapitres() {   // la liste des chapitres, pour en choisir un
-  NG.run++; NG.vis = false; NG.visSub = null; ngShow(true); ngRings(null);
-  const cur = visiteEnCours() ? VISITE[VIS.i].c : VIS.i === 'fini' ? 9 : 0;
+  const pendant = NG.vis; NG.run++; NG.vis = false; NG.visSub = null; ngShow(true); ngRings(null);
+  const cur = visiteEnCours() || (VIS.i === 0 && pendant) ? VISITE[VIS.i].c : VIS.i === 'fini' ? 9 : 0;
   let h = '<button type="button" class="ngfermehaut" data-g="x" aria-label="Fermer">Fermer ✕</button><p class="ngq">Visite guidée : choisis un chapitre</p>';
-  for (let c = 1; c <= 8; c++) h += ngBtn('vc:' + c, (c < cur ? '<span class="ngok">✓</span> ' : c === cur ? '▶ ' : '') + c + '. ' + VCHAP[c], c === cur ? 'ngoui' : '');
+  if (pendant) h += ngBtn('vgo', '↩ Revenir où j’en étais', 'ngtout');
+  for (let c = 1; c <= 8; c++) h += ngBtn('vc:' + c, VICO[c] + ' ' + c + '. ' + VCHAP[c] + (c < cur ? ' <span class="ngok">✓</span>' : c === cur ? ' <span class="ngencours">◀ tu es ici</span>' : ''), c === cur ? 'ngoui' : '');
   ngBulle(h, null, null, true);
 }
 function visiteAvance() { if (NG.visSub === 'bonus' || NG.visFait) return; NG.visFait = true; visiteSauve(VIS.i + 1); }
@@ -12901,7 +12907,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '1.4';
+const NANO_VERSION = '1.5';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 // lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)

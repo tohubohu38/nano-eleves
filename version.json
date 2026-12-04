@@ -1,8 +1,7 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "nouveautes": [
-    "Visite guidée : une frise des chapitres pour voir où tu en es et y aller d'un clic",
-    "Aide : « Aller à un chapitre de la visite »",
-    "Mises à jour trouvées plus vite"
+    "Visite guidée : bouton « 📖 Chapitres » pour choisir un chapitre à tout moment",
+    "La frise des chapitres montre une image par chapitre"
   ]
 }
