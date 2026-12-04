@@ -1898,6 +1898,7 @@ window.NINO_CONFIG = {
   .ngbub .ngensuite { font-size: 13px; margin: 8px 0 6px; opacity: .85; }
   .ngbub .ngpetit { font-size: 12.5px; opacity: .8; margin: 6px 0; }
   .ngbub small { font-size: 12px; opacity: .8; }
+  #majbandeau[popover] { inset: auto; top: 10px; left: 50%; margin: 0; overflow: visible; }
   @media (max-width: 640px) { :root { --hw: 112px; } .th .db { display: none; } }
 </style>
 </head>
@@ -12841,9 +12842,7 @@ async function majVerifier() {
   if (!v || !v.version || !majPlusRecente(v.version, NANO_VERSION)) return;
   let plusTard = ''; try { plusTard = localStorage.getItem('nanoMajPlusTard') || ''; } catch (e) {}
   if (plusTard === v.version + '|' + new Date().toISOString().slice(0, 10)) return;   // « Plus tard » : on redemande demain
-  // une fenêtre (Projets…) ouverte bloque le reste de la page : on attend qu'elle soit fermée
-  const attendre = () => { if (document.querySelector('dialog[open]:modal')) return setTimeout(attendre, 1500); majBandeau(v); };
-  attendre();
+  majBandeau(v);
 }
 function majBandeau(v) {
   if ($('majbandeau')) return;
@@ -12865,7 +12864,14 @@ function majBandeau(v) {
       b.querySelector('.majlater').onclick = () => b.remove();
     } catch (err) { bt.disabled = false; bt.textContent = '⬇️ Réessayer'; msg('Téléchargement impossible : vérifie Internet et réessaie.'); }
   };
-  document.body.appendChild(b);
+  // une fenêtre (Projets…) ouverte bloque le reste de la page : le bandeau se met dedans, par-dessus tout, et la suit
+  b.popover = 'manual';
+  const placer = () => { if (!b.isConnected && placer.ok) return; placer.ok = true;
+    const d = [...document.querySelectorAll('dialog[open]')].filter((x) => x.matches(':modal')).pop(), chez = d || document.body;
+    if (b.parentNode !== chez) { try { b.hidePopover(); } catch (e) {} chez.appendChild(b); }
+    try { if (!b.matches(':popover-open')) b.showPopover(); } catch (e) {}
+    setTimeout(placer, 400); };
+  placer();
 }
 setTimeout(majVerifier, 4000);
 // ================= Courbe de volume des items =================
