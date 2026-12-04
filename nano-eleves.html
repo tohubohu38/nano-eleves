@@ -1894,6 +1894,10 @@ window.NINO_CONFIG = {
   #majbandeau .majbt { display: flex; flex-direction: column; gap: 6px; }
   #majbandeau button { padding: 7px 14px; border-radius: 999px; border: 0; font: 700 13px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
   #majbandeau .majdl { background: #3ddc97; color: #0f2a1f; } #majbandeau .majlater { background: #3a3a3c; color: #f2f2f7; }
+  .ngbub .ngvis { font-size: 12px; font-weight: 700; color: #e85d75; margin-bottom: 4px; }
+  .ngbub .ngensuite { font-size: 13px; margin: 8px 0 6px; opacity: .85; }
+  .ngbub .ngpetit { font-size: 12.5px; opacity: .8; margin: 6px 0; }
+  .ngbub small { font-size: 12px; opacity: .8; }
   @media (max-width: 640px) { :root { --hw: 112px; } .th .db { display: none; } }
 </style>
 </head>
@@ -2099,7 +2103,7 @@ window.NINO_CONFIG = {
       <li><b>MIDI</b> : « + Bloc MIDI » crée un bloc de notes sur la piste active ; double-clic dessus pour ouvrir l'éditeur de notes, sous la timeline (poignée du haut pour changer sa hauteur, ▶ pour la lecture, « Boucle du bloc » pour l'écouter en boucle). Onglet « Partition » : les notes sur une portée, qu'on peut écrire en cliquant. « ⏺ MIDI » enregistre ce que tu joues avec le clavier musical (touches de l'ordinateur) ou un clavier MIDI USB. Le bouton 🎹 de chaque piste règle son instrument : 10 préréglages (piano électrique, nappe, basse, lead, cordes, orgue, cloches…) et tous les réglages du synthé.</li>
       <li><b>🎬 Vidéo</b> : l'image va sur la piste vidéo et le son sur une piste audio, en deux blocs liés qui se déplacent et se divisent ensemble (<kbd>Alt</kbd> + clic pour n'en prendre qu'un). L'image se monte comme le son : déplacer, raccourcir, diviser, copier, supprimer, fondus au noir. L'aperçu (déplaçable) suit la lecture.</li>
       <li><b>Export « Vidéo montée »</b> : chaque image est recomposée et réencodée en MP4 (H.264). Si la vidéo est un seul bloc MP4 intact, l'image est recopiée sans réencodage.</li>
-      <li><b>Son du PC</b> (Chrome / Edge) : choisis l'onglet à enregistrer (YouTube, un synthé en ligne…) et coche « Partager l'audio de l'onglet ». Sous Windows, choisis « Écran entier » + « Partager l'audio du système » pour tout le son du PC. Clique sur « ■ Stop » pour arrêter.</li>
+      <li><b>Son du PC</b> (Chrome / Edge) : choisis l'onglet à enregistrer (un synthé en ligne…) et coche « Partager l'audio de l'onglet ». Sous Windows, choisis « Écran entier » + « Partager l'audio du système » pour tout le son du PC. Clique sur « ■ Stop » pour arrêter.</li>
       <li><kbd>Espace</kbd> lire / arrêter · <kbd>L</kbd> boucle</li>
       <li><kbd>S</kbd> diviser · <kbd>Suppr</kbd> supprimer · <kbd>Maj</kbd>+<kbd>Suppr</kbd> resserrer</li>
       <li><kbd>Ctrl</kbd>+<kbd>X</kbd> / <kbd>C</kbd> / <kbd>V</kbd> / <kbd>D</kbd> couper, copier, coller, dupliquer</li>
@@ -2540,7 +2544,7 @@ window.NINO_CONFIG = {
     <p id="txtstatus" class="txtsub" role="status"></p>
   </dialog>
   <div id="trimtip" class="trimtip" hidden>Redimensionnement actif</div>
-  <div id="pctip" class="pctip" hidden role="status"><p class="pchead">Regarde la fenêtre qui vient de s’ouvrir ➡</p><ol><li>Clique sur <b>ta musique</b> dans la liste (YouTube, Spotify…)</li><li>Clique sur <b>« Partage avec l'audio »</b></li></ol></div>
+  <div id="pctip" class="pctip" hidden role="status"><p class="pchead">Regarde la fenêtre qui vient de s’ouvrir ➡</p><ol><li>Clique sur <b>l’onglet de ta musique</b> dans la liste</li><li>Clique sur <b>« Partage avec l'audio »</b></li></ol></div>
   <dialog id="askdlg" class="askdlg" aria-labelledby="asktxt">
     <p id="asktxt"></p>
     <input type="text" id="askin" aria-labelledby="asktxt">
@@ -8960,7 +8964,7 @@ const ICONS_CLASSIQUES = Object.assign({}, ICONS);
 // [groupe, [id, icône, légende, explication]]
 const TB = [
   ['g1', [['e-projects', 'projects', 'Projets', 'Mes projets : créer, ouvrir, renommer ou supprimer un projet'], ['e-table', 'table', 'Tableau', 'Ouvrir le tableau de musiques']]],
-  ['g2', [['e-import', 'addt', 'Fichier', 'Ajouter un son ou une vidéo depuis l\'ordinateur'], ['e-pc', 'delt', 'Enregistrer<br>l’ordi', 'Enregistrer le son de l\'ordinateur (YouTube, Spotify…). Reclique pour arrêter.'], ['e-mic', 'mic', 'Micro', 'Enregistrer ta voix avec le micro (mets un casque : les autres pistes jouent pendant l\'enregistrement). Reclique pour arrêter.']]],
+  ['g2', [['e-import', 'addt', 'Fichier', 'Ajouter un son ou une vidéo depuis l\'ordinateur'], ['e-pc', 'delt', 'Enregistrer<br>l’ordi', 'Enregistrer le son qui joue sur l\'ordinateur. Reclique pour arrêter.'], ['e-mic', 'mic', 'Micro', 'Enregistrer ta voix avec le micro (mets un casque : les autres pistes jouent pendant l\'enregistrement). Reclique pour arrêter.']]],
   ['g3', [['e-home', 'home', 'Début', 'Ramener le curseur au début du projet'], ['e-play', 'play', 'Lecture', 'Lancer ou arrêter la lecture (barre d\'espace)']]],
   ['g4', [['e-undo', 'undo', 'Annuler', 'Annuler la dernière action (Ctrl+Z)'], ['e-redo', 'redo', 'Rétablir', 'Rétablir l\'action annulée']]],
   ['g5', [['e-split', 'split', 'Couper', 'Couper le bloc sélectionné à l\'endroit du curseur (touche S)'], ['e-del', 'del', 'Suppr.', 'Supprimer le bloc sélectionné (touche Suppr)'], ['e-rename', 'rename', 'Renomm.', 'Renommer le bloc sélectionné'], ['e-dup', 'dup', 'Dupliq.', 'Dupliquer le bloc sélectionné : la copie se place juste après (Ctrl+D)'], ['e-volup', 'volup', 'Vol +', 'Monter le volume du bloc sélectionné de 1 dB'], ['e-voldown', 'voldown', 'Vol −', 'Baisser le volume du bloc sélectionné de 1 dB'], ['e-trim', 'trim', 'Redim.', 'Redimensionner un bloc : clique ici, puis tire le bord gauche ou droit du bloc (une seule fois)'], ['e-env', 'env', 'Courbe vol.', 'Afficher ou cacher la courbe de volume du bloc sélectionné (clique sur la ligne orange pour ajouter un point)']]],
@@ -10638,7 +10642,7 @@ window.ninoRecMic = false;   // plus de réglage : le micro a son propre bouton
 function applyRecMode() {
   const b = $('e-pc'), mic = !!window.ninoRecMic;
   b.querySelector('img').src = ICONS[mic ? 'mic' : 'delt'];
-  b.title = mic ? 'Enregistrer avec le micro (mets un casque : les autres pistes sont jouées pendant l\'enregistrement). Reclique pour arrêter.' : 'Enregistrer le son de l\'ordinateur (YouTube, Spotify…). Reclique pour arrêter.';
+  b.title = mic ? 'Enregistrer avec le micro (mets un casque : les autres pistes sont jouées pendant l\'enregistrement). Reclique pour arrêter.' : 'Enregistrer le son qui joue sur l\'ordinateur. Reclique pour arrêter.';
   b.setAttribute('aria-label', (mic ? 'Micro. ' : 'Enregistrer l’ordi. ') + b.title);
   ecoleUI();
 }
@@ -10667,7 +10671,7 @@ function recLiveStart() {
   if (RECL.on || !rec || !rec.audio) return;
   try {
     ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
-    // analyse sans ouvrir de sortie vers la carte son (sinon le son des autres applis, Spotify…, peut sauter au démarrage)
+    // analyse sans ouvrir de sortie vers la carte son (sinon le son des autres applis peut sauter au démarrage)
     const src = rec.rgain || ac.createMediaStreamSource(new MediaStream(rec.audio)), sp = ac.createChannelSplitter(2), an = [ac.createAnalyser(), ac.createAnalyser()];
     an.forEach((a, k) => { a.fftSize = 4096; sp.connect(a, k); }); src.connect(sp);
     Object.assign(RECL, { lane: recPickLane(rec.startPos), mic: rec.mode === 'mic', peaks: [], on: true, warned: false, heard: false, level: [0, 0], hold: [0, 0], clipAt: 0, src, sp, an, buf: new Float32Array(4096), t0: ac.currentTime, acc: [0, 0], start: rec.startPos, dt: 0.05 });
@@ -11556,6 +11560,7 @@ function aideProjetAuto() {
   if (window.__aideProjet || EP.dir || !$('projdlg').open || /[?&]nointro\b/.test(location.search)) return;
   let deja = false; try { deja = localStorage.getItem('nino-aide-projet') === 'vue'; } catch (e) {}
   if (deja) return;   // seulement la toute première fois ; ensuite : bouton Aide
+  try { if (localStorage.getItem('nino-visite') === null) return; } catch (e) {}   // 1re ouverture : c'est l'accueil de la visite guidée qui propose
   window.__aideProjet = true; try { localStorage.setItem('nino-aide-projet', 'vue'); } catch (e) {}
   ngGuide('projet');
 }
@@ -11985,19 +11990,25 @@ const ngDlg = (st) => $(st.devant === true ? 'tabdlg' : st.devant || 'tabdlg');
 const pcPret = () => !!(window.PCS && window.PCS.getAudioTracks().some((x) => x.readyState === 'live'));   // partage déjà réglé
 const ETAPE_SELECT = (quoi) => ({ on: '#wave', say: 'Clique sur le <b>bloc de son</b> ' + quoi + '.', ok: () => S.selClips.size === 1 });
 const ETAPE_CURSEUR = { on: '#wave', say: 'Clique dans la piste, là où ton son doit commencer.', mem: () => S.cursor + ':' + S.focus, ok: (m) => S.cursor + ':' + S.focus !== m };
+const ngRegle = () => { const r = wave.getBoundingClientRect(); return [{ left: r.left, top: r.top, right: r.right, bottom: r.top + RULER, width: r.width, height: RULER, bloc: true }]; };   // la règle du temps, en haut des pistes
+const ngTete = () => { if (!playInfo) return []; const r = wave.getBoundingClientRect(), x = r.left + xOf(playPos()); if (x < r.left || x > r.right) return []; return [{ left: x - 3, top: r.top, right: x + 3, bottom: r.bottom, width: 6, height: r.height, bloc: true }]; };   // la barre qui avance pendant la lecture
 const GUIDES = {
   projet: { t: '📁 Créer mon projet', steps: [
     { on: '#e-projects', say: 'Clique sur « Projets ».', click: '#e-projects', skip: () => $('projdlg').open },
     { on: '#projnewname', devant: 'projdlg', souple: true, say: 'Écris le nom de ton projet.<br>Exemple : <b>nom-prénom</b>', ok: () => $('projnewname').value.trim().length >= 2 },
     { on: '#projcreate', devant: 'projdlg', say: 'Clique sur « Créer ».', click: '#projcreate' },
     { on: null, say: 'Ton projet est prêt 🎉' }] },
+  sauver: { t: '💾 Sauver mon projet', steps: [
+    { on: '#e-save', lire: true, say: 'Pense à cliquer <b>souvent</b> sur « Sauver » (ou <b>Ctrl + S</b>) : ton travail est gardé.' },
+    { on: '#e-save', lire: true, say: 'Au cas où, Nano garde aussi une copie toute seule, toutes les 2 minutes.' },
+    { on: '#e-save', say: 'Clique sur « Sauver » maintenant.', click: '#e-save' }] },
   import: { t: '📂 Importer un fichier son de mon ordinateur', steps: [
     ETAPE_CURSEUR,
     { on: '#e-import', say: 'Clique sur « Fichier ».', click: '#e-import', mem: () => { NG.annule = false; } },
     { on: null, place: 'gauche', say: 'Double-clique sur ton fichier.', mem: nbClips, ok: (m) => nbClips() > m,
       back: () => NG.annule, backSay: 'Pas de fichier choisi. On recommence !' },
     { on: ngBlocsSel, say: 'Le voici 🎉' }] },
-  rec: { t: '🔴 Enregistrer le son de l’ordinateur (YouTube, Spotify…)', steps: [
+  rec: { t: '🔴 Enregistrer le son de l’ordinateur', steps: [
     { on: null, skip: () => window.ninoRecMic || pcPret() || NG.musiqueOuverte, say: 'Ouvre ta musique dans un <b>autre onglet</b>, puis reviens.', mem: () => { NG.parti = false; }, ok: () => NG.parti && document.visibilityState === 'visible' },
     ETAPE_CURSEUR,
     { on: '#e-pc', say: 'Clique sur « ' + (window.ninoRecMic ? 'Micro' : 'Enregistrer l’ordi') + ' ».', click: '#e-pc', mem: () => { NG.pcAvant = pcPret(); }, go: () => (window.ninoRecMic || NG.pcAvant ? 'enreg' : null) },
@@ -12030,6 +12041,13 @@ const GUIDES = {
     { on: '#tabdlg', devant: true, lire: true, say: 'Clique sur le <b>casque</b> 🎧.' },
     { on: '#tabbig', devant: true, lire: true, say: 'Trop petit ? Agrandis ici.' },
     { on: '#tabdlg .tabbar [data-close]', devant: true, auto: true, say: 'Ferme le tableau.', ok: () => !$('tabdlg').open }] },
+  ecouter: { t: '🎧 Écouter mon montage (Lecture / Stop)', need: 1, steps: [
+    { on: ngRegle, lire: true, say: 'Ici, c’est le <b>temps</b> : 0:05, 0:10…<br>Le début de ta musique est à <b>gauche</b>, la fin à <b>droite</b>.' },
+    { on: '#wave', say: 'Clique au <b>début</b> de ton bloc de son : le <b>curseur</b> (le trait vertical) s’y place.', mem: () => S.cursor, ok: (m) => S.cursor !== m },
+    { on: '#e-play', say: 'Clique sur « Lecture » (ou appuie sur la barre <b>espace</b>).', ok: () => !!playInfo },
+    { on: ngTete, lire: true, say: 'Regarde la barre qui avance : le son se lit de <b>gauche à droite</b>.' },
+    { on: '#e-play', say: 'Clique sur « Stop » (ou la barre <b>espace</b>).', ok: () => !playInfo },
+    { on: '#wave', say: 'Le curseur revient là où tu avais commencé.<br>Pour écouter plus loin : clique à l’endroit voulu, puis « Lecture ».' }] },
   cut: { t: '✂️ Couper un bloc de son en deux', need: 1, steps: [
     { on: '#wave', say: 'Clique dans un bloc de son, là où tu veux couper.', ok: () => S.selClips.size === 1 && curDansSel() },
     { on: '#e-split', say: 'Clique sur « Couper ».', mem: () => Object.assign({ n: nbClips() }, ngSpanSel()), ok: (m) => nbClips() > m.n && (NG.coupe = m) },
@@ -12073,7 +12091,7 @@ const GUIDES = {
     { on: '#drvnoms', devant: 'renddlg', souple: true, say: 'Une personne par ligne :<br>• le <b>prénom</b> dans la 1ʳᵉ case<br>• le <b>nom de famille</b> dans la 2ᵉ', ok: () => drvPersonnes().some((x) => x.p && x.n) },
     { on: '#drvaddp', devant: 'renddlg', lire: true, say: 'Plus de 2 dans le groupe ? « ＋ Ajouter une personne ».' },
     { on: '#drvmdpbox', devant: 'renddlg', skip: () => $('drvmdpbox').hidden, say: 'Écris le mot de passe donné par tes profs.', ok: () => !!$('drvmdp').value.trim() },
-    { on: '#drvsend', devant: 'renddlg', say: 'Clique sur « Envoyer aux profs ».', mem: () => { NG.envoye = false; }, ok: () => !$('drv-done').hidden || !$('drv-upload').hidden },
+    { on: '#drvsend', devant: 'renddlg', say: 'Clique sur « Envoyer aux profs ».<br><small>Une vidéo trop lourde (plus de 35 Mo) ne passera pas.</small>', mem: () => { NG.envoye = false; }, ok: () => !$('drv-done').hidden || !$('drv-upload').hidden },
     { on: '#rpartage', devant: 'renddlg', souple: true, auto: true, skip: () => !$('drv-done').hidden, say: '⏳ Ça part…', ok: () => !$('drv-done').hidden },
     { on: '#rpartage', devant: 'renddlg', souple: true, say: 'C’est envoyé à tes profs 🎉' }] },
   pistes: { t: '🎚️ Les pistes : en ajouter une et régler ses réglages', steps: [
@@ -12260,11 +12278,11 @@ function ngEviter(b, m, rs) {
 const ngBtn = (k, txt, cls) => `<button type="button" class="ngchoix ${cls || ''}" data-g="${k}">${txt}</button>`;
 // le menu « Que veux-tu faire ? » : d'abord ce qui sert maintenant, ce qui est déjà su passe après
 function ngMenu(tout) {
-  NG.run++; ngShow(true); ngRings(null);
+  NG.run++; NG.vis = false; NG.visSub = null; ngShow(true); ngRings(null);
   const a = nbClips() > 0;
   let ks = Object.keys(GUIDES);
   if (!tout) ks = ks.filter((k) => (a ? GUIDES[k].need : !GUIDES[k].need)).sort((x, y) => ngFait.includes(x) - ngFait.includes(y)).slice(0, 4);
-  ngBulle('<button type="button" class="ngfermehaut" data-g="x" aria-label="Fermer l’aide">Fermer ✕</button><p class="ngq">' + (tout ? 'Toutes mes aides :' : 'Que veux-tu faire ?') + '</p>' +
+  ngBulle('<button type="button" class="ngfermehaut" data-g="x" aria-label="Fermer l’aide">Fermer ✕</button><p class="ngq">' + (tout ? 'Toutes mes aides :' : 'Que veux-tu faire ?') + '</p>' + visiteBoutonMenu() +
     ks.map((k) => ngBtn(k, GUIDES[k].t + (ngFait.includes(k) ? ' <span class="ngok">✓</span>' : ''))).join('') +
     (tout ? '' : ngBtn('*', '📚 Toutes les aides', 'ngtout')) + (window.ninoTutosVideo ? ngBtn('tutos', '🎬 Tutos vidéo', 'ngvideo') : ''), null, null, true);   // « Fermer » : en haut
   { const b = $('ngbub'), p = document.createElement('button'); p.type = 'button'; p.className = 'ngplus'; p.textContent = '▼ D’autres aides plus bas ▼'; b.appendChild(p);   // on voit tout de suite qu'il y en a d'autres
@@ -12274,17 +12292,19 @@ function ngMenu(tout) {
 }
 async function ngGuide(k) {
   const G = GUIDES[k], run = ++NG.run; ngShow(true); NG.peeked = true; NG.pcVu = false; // déjà dans une aide : plus besoin de proposer
+  const vtete = visiteTete();
   if (G.need > 1 && nbClips() > 0 && nbClips() < G.need) { ngBulle('<p>Il faut au moins ' + G.need + ' sons dans ton montage.</p>' + ngBtn('import', '📂 Importer un autre fichier son') + ngBtn('x', 'Fermer ✕', 'ngfin'), null); return; }
   if (G.need && !nbClips()) { ngBulle('<p>Il faut d’abord un son. On en importe un ?</p>' + ngBtn('import', '📂 Oui, importer un fichier son') + ngBtn('x', 'Fermer ✕', 'ngfin'), null); return; }
   let avant = ''; const vus = new Set();   // petit message quand on revient en arrière
   for (let i = 0; i < G.steps.length; i++) {
     const st = G.steps[i], last = i === G.steps.length - 1 && !st.ok && !st.click && !st.lire;
     if (st.skip && st.skip()) continue;
-    if (st.devant && !st.souple && !ngDlg(st).open) { ngShow(true); ngRings(null); ngBulle('<p>' + (st.sans || 'Le tableau des musiques n’est pas encore dans Nano : préviens ton prof.') + '</p>' + ngBtn('x', 'Fermer ✕', 'ngfin'), null); return; }
+    if (st.devant && !st.souple && !ngDlg(st).open) { ngShow(true); ngRings(null); ngBulle('<p>' + (st.sans || 'Le tableau des musiques n’est pas encore dans Nano : préviens ton prof.') + '</p>' + (NG.vis ? ngBtn('vskip', 'Passer cette étape ➜', 'ngoui') + ngBtn('vstop', 'J’arrête là', 'ngfin') : ngBtn('x', 'Fermer ✕', 'ngfin')), null); return; }
     NG.st = st; ngShow(true, st.devant && ngDlg(st).open ? ngDlg(st) : null);   // devant la fenêtre du tableau, ou dans la page
     const rects = ngRings(st.on); const m = $('ngmasc'); m.classList.add('hop'); setTimeout(() => m.classList.remove('hop'), 600);
     vus.add(st); const vis = G.steps.filter((x) => vus.has(x) || !(x.skip && x.skip()));   // une étape déjà montrée reste comptée
-    ngBulle((st.demo ? '<button type="button" class="ngdemo" data-g="demo">👀 Montre-moi</button>' : '') + '<p class="ngetape">Étape ' + (vis.indexOf(st) + 1) + ' sur ' + vis.length + '</p>' + (avant ? '<p class="ngavant">' + avant + '</p>' : '') + '<p>' + st.say + '</p>' + (last ? (st.apres ? ngBtn(st.apres, 'Oui, montre-moi ➜', 'ngoui') : '') + ngBtn('menu', 'Autre chose ?') + ngBtn('x', 'Merci ! ✕', 'ngfin') : st.auto ? ngBtn('x', 'Arrêter ✕', 'ngfin') : st.lire ? '<div class="ngrow"><button type="button" class="ngchoix ngnext" data-g="next">' + (i === G.steps.length - 1 ? 'Terminer ✓' : 'Suivant ➜') + '</button>' + ngBtn('x', 'Arrêter ✕', 'ngfin') + '</div>' : st.click ? ngBtn('x', 'Arrêter ✕', 'ngfin') : '<div class="ngrow"><button type="button" class="ngchoix ngnext" data-g="next" disabled>' + (i === G.steps.length - 1 ? 'Terminer ✓' : 'Suivant ➜') + '</button>' + ngBtn('x', 'Arrêter ✕', 'ngfin') + '</div>'), rects, st.devant ? 'devant' : st.place); if (NG.flash) { NG.flash = false; const bb = $('ngbub'); bb.classList.remove('ngflash'); void bb.offsetWidth; bb.classList.add('ngflash'); }
+    if (last && NG.vis) visiteAvance();
+    ngBulle((st.demo ? '<button type="button" class="ngdemo" data-g="demo">👀 Montre-moi</button>' : '') + vtete + '<p class="ngetape">Étape ' + (vis.indexOf(st) + 1) + ' sur ' + vis.length + '</p>' + (avant ? '<p class="ngavant">' + avant + '</p>' : '') + '<p>' + st.say + '</p>' + (last ? (NG.vis ? visiteBoutons() : (st.apres ? ngBtn(st.apres, 'Oui, montre-moi ➜', 'ngoui') : '') + ngBtn('menu', 'Autre chose ?') + ngBtn('x', 'Merci ! ✕', 'ngfin')) : st.auto ? ngBtn('x', 'Arrêter ✕', 'ngfin') : st.lire ? '<div class="ngrow"><button type="button" class="ngchoix ngnext" data-g="next">' + (i === G.steps.length - 1 ? 'Terminer ✓' : 'Suivant ➜') + '</button>' + ngBtn('x', 'Arrêter ✕', 'ngfin') + '</div>' : st.click ? ngBtn('x', 'Arrêter ✕', 'ngfin') : '<div class="ngrow"><button type="button" class="ngchoix ngnext" data-g="next" disabled>' + (i === G.steps.length - 1 ? 'Terminer ✓' : 'Suivant ➜') + '</button>' + ngBtn('x', 'Arrêter ✕', 'ngfin') + '</div>'), rects, st.devant ? 'devant' : st.place); if (NG.flash) { NG.flash = false; const bb = $('ngbub'); bb.classList.remove('ngflash'); void bb.offsetWidth; bb.classList.add('ngflash'); }
     if (last) { ngNoter(k); const t0 = Date.now(), suivre = () => { if (NG.run !== run || Date.now() - t0 > 6000) return; ngRings(st.on); setTimeout(suivre, 300); }; setTimeout(suivre, 300); return; }
     const mem = NG.memPre !== undefined ? NG.memPre : st.mem ? st.mem() : null; NG.memPre = undefined;
     const fait = await new Promise((res0) => {
@@ -12314,19 +12334,24 @@ async function ngGuide(k) {
     if (fait === 'back') { avant = st.backSay || ''; NG.pcVu = false; i = -1; continue; }   // retour au début de l'aide
     const go = fait === true && (typeof st.go === 'function' ? st.go() : st.go);
     if (go) { i = G.steps.findIndex((x) => x.id === go) - 1; continue; }   // geste fait : on saute à l'étape prévue
-    if (st.click && i === G.steps.length - 1) { ngNoter(k); ngFin(); return; }
+    if (st.click && i === G.steps.length - 1) { ngNoter(k); ngTermine(); return; }
   }
-  if (NG.run === run) { ngNoter(k); ngFin(); }   // dernière étape faite : l'aide se ferme (la bulle ne reste plus figée)
+  if (NG.run === run) { ngNoter(k); ngTermine(); }   // dernière étape faite : l'aide se ferme (la bulle ne reste plus figée)
 }
-function ngFin() { NG.run++; NG.next = null; document.querySelectorAll('.ngcible, .ngdoux, .ngmontre').forEach((x) => x.classList.remove('ngcible', 'ngdoux', 'ngmontre')); $('ngbub').classList.remove('show'); $('ngrings').innerHTML = ''; ngShow(false); }
+function ngTermine() { if (NG.vis) visiteApres(); else ngFin(); }
+function ngFin() { NG.run++; NG.next = null; NG.vis = false; NG.visSub = null; document.querySelectorAll('.ngcible, .ngdoux, .ngmontre').forEach((x) => x.classList.remove('ngcible', 'ngdoux', 'ngmontre')); $('ngbub').classList.remove('show'); $('ngrings').innerHTML = ''; ngShow(false); }
 $('ngbub').addEventListener('click', (e) => {
   const b = e.target.closest('[data-g]'); if (!b) return; const k = b.dataset.g;
   if (k === 'demo') { if (NG.st && NG.st.demo) demoJouer(NG.st.demo); }
   else if (k === 'tutos') { ngFin(); $('etutos').click(); }   // les tutos vidéo (à part, pour le moment)
   else if (k === 'next') { if (NG.next) NG.next(); }
+  else if (k === 'vgo') visiteLancer(); else if (k === 'vrestart') { visiteSauve(0); visiteLancer(); }
+  else if (k === 'vskip') { visiteSauve(VIS.i + 1); visiteLancer(); } else if (k === 'vstop') visiteStop();
+  else if (k === 'vlater') ngFin(); else if (k === 'vnon') { visiteSauve('non'); ngFin(); }
+  else if (k.startsWith('vs:') || k.startsWith('vb:')) { NG.vis = true; NG.visSub = k[1] === 's' ? 'son' : 'bonus'; ngGuide(k.slice(3)); }
   else if (k === 'x') ngFin(); else if (k === '*') ngMenu(true); else if (k === 'menu') ngMenu(false);
   else if (k === 'non') { ngPropose = false; try { localStorage.setItem('nino-guide-propose', 'non'); } catch (e) {} ngFin(); }
-  else { NG.musiqueOuverte = k === 'rec' && b.classList.contains('ngoui'); ngGuide(k); }   // venu du tableau : la musique est déjà ouverte
+  else { NG.vis = false; NG.visSub = null; NG.musiqueOuverte = k === 'rec' && b.classList.contains('ngoui'); ngGuide(k); }   // venu du tableau : la musique est déjà ouverte
 });
 window.ninoTutosVideo = false;   // tutos vidéo cachés pour le moment (toujours dans Nano) : mettre true pour les remettre dans le menu d'aide
 $('ngaide').addEventListener('click', () => ngMenu(false));
@@ -12714,9 +12739,86 @@ function declic(chs, niv, sr) {
 { const b0 = buildProject; buildProject = function () { const res = b0.apply(this, arguments); if (S.groupesInscrits && S.groupesInscrits.length) res.json.groupesInscrits = S.groupesInscrits; return res; }; }
 
 // ordre des aides dans le menu : les fondus au milieu des aides de montage
-{ const ordre = ['projet', 'insc', 'import', 'rec', 'micro', 'table', 'cut', 'move', 'fondu', 'enchaine', 'del', 'vol', 'courbe', 'effets', 'bruit', 'voix', 'pistes', 'zoom', 'video', 'export', 'crea', 'drive', 'barre'];
+{ const ordre = ['projet', 'sauver', 'insc', 'import', 'rec', 'micro', 'table', 'ecouter', 'cut', 'move', 'fondu', 'enchaine', 'del', 'vol', 'courbe', 'effets', 'bruit', 'voix', 'pistes', 'zoom', 'video', 'export', 'crea', 'drive', 'barre'];
   const tri = {}; ordre.concat(Object.keys(GUIDES)).forEach((k) => { if (GUIDES[k] && !tri[k]) tri[k] = GUIDES[k]; });
   Object.keys(GUIDES).forEach((k) => delete GUIDES[k]); Object.assign(GUIDES, tri); }
+
+// ================= Visite guidée : de l'ouverture de Nano jusqu'à l'envoi aux profs =================
+// une suite d'aides déjà faites, par chapitres. Nano retient où l'élève s'est arrêté (« Reprendre la visite »).
+const VCHAP = ['', 'Créer ton projet', 'Trouver une musique', 'Mettre du son', 'Écouter', 'Se déplacer', 'Le montage', 'Créer ton MP3', 'Envoyer à tes profs', 'Fin'];
+const VISITE = [
+  { c: 1, k: 'projet', skip: () => !!EP.dir }, { c: 1, k: 'sauver' },
+  { c: 2, k: 'table' },
+  { c: 3, k: '*son' },
+  { c: 4, k: 'ecouter' },
+  { c: 5, k: 'zoom' },
+  { c: 6, k: 'cut' }, { c: 6, k: 'move' }, { c: 6, k: 'del' }, { c: 6, k: 'vol' }, { c: 6, k: 'fondu' }, { c: 6, k: '*bonus' },
+  { c: 7, k: 'export' },
+  { c: 8, k: 'drive' },
+  { c: 9, k: '*fin' }];
+const VBONUS = ['pistes', 'courbe', 'effets', 'barre', 'enchaine', 'bruit', 'voix', 'video'];
+const VIS = { i: null };   // null : jamais proposée · nombre : où on en est · 'fini' · 'non'
+try { const v = localStorage.getItem('nino-visite'); VIS.i = v === null ? null : /^\d+$/.test(v) ? +v : v; } catch (e) {}
+function visiteSauve(v) { VIS.i = v; try { localStorage.setItem('nino-visite', String(v)); } catch (e) {} }
+const visiteEnCours = () => typeof VIS.i === 'number' && VIS.i > 0 && VIS.i < VISITE.length;
+function visiteTete() {
+  if (!NG.vis) return '';
+  if (NG.visSub === 'bonus') return '<p class="ngvis">🧭 Visite · Bonus</p>';
+  const it = VISITE[VIS.i]; return it ? '<p class="ngvis">🧭 Chapitre ' + it.c + ' sur 8 · ' + VCHAP[it.c] + '</p>' : '';
+}
+function visiteAvance() { if (NG.visSub === 'bonus' || NG.visFait) return; NG.visFait = true; visiteSauve(VIS.i + 1); }
+function visiteBoutons() {
+  if (NG.visSub === 'bonus') return ngBtn('vgo', 'Voir les autres bonus ➜', 'ngoui') + ngBtn('vstop', 'J’arrête là', 'ngfin');
+  const nx = VISITE[VIS.i]; if (!nx) return ngBtn('x', 'Merci ! ✕', 'ngfin');
+  const titre = GUIDES[nx.k] ? GUIDES[nx.k].t : VCHAP[nx.c];
+  return '<p class="ngensuite">Ensuite : <b>' + titre + '</b></p>' + ngBtn('vgo', 'Continuer ➜', 'ngoui') + ngBtn('vstop', 'J’arrête là', 'ngfin');
+}
+function visiteApres() {   // une aide de la visite vient de finir
+  visiteAvance(); NG.run++; ngShow(true); ngRings(null);
+  ngBulle('<p>Bravo ! 🎉</p>' + visiteBoutons(), null);
+}
+function visiteStop() {
+  NG.run++; NG.vis = false; NG.visSub = null; ngShow(true); ngRings(['#ngaide']);
+  ngBulle('<p>D’accord ! Pour reprendre plus tard : clique sur moi (« Aide »), puis « Reprendre la visite ».</p>' + ngBtn('x', 'Fermer ✕', 'ngfin'), ngRings(['#ngaide']));
+}
+function visiteLancer() {
+  if (typeof VIS.i !== 'number' || VIS.i >= VISITE.length) visiteSauve(0);
+  while (VISITE[VIS.i] && VISITE[VIS.i].skip && VISITE[VIS.i].skip()) visiteSauve(VIS.i + 1);
+  const it = VISITE[VIS.i]; NG.vis = true; NG.visSub = null; NG.visFait = false; NG.peeked = true; NG.musiqueOuverte = false;
+  if (it.k === '*son') {
+    NG.run++; ngShow(true); ngRings(['#e-import', '#e-pc', '#e-mic']);
+    ngBulle(visiteTete() + '<p>D’où vient ta musique ?</p>' + ngBtn('vs:import', '📂 Un fichier de mon ordi') + ngBtn('vs:rec', '🔴 Le son qui joue sur l’ordi') + ngBtn('vs:micro', '🎤 Ma voix au micro') +
+      '<p class="ngpetit">Avec « Fichier », tu peux aussi mettre une <b>vidéo</b>.</p>' + (nbClips() ? ngBtn('vskip', 'J’ai déjà mon son ➜') : '') + ngBtn('vstop', 'J’arrête là', 'ngfin'), ngRings(['#e-import', '#e-pc', '#e-mic']));
+    return;
+  }
+  if (it.k === '*bonus') {
+    NG.run++; ngShow(true); ngRings(null);
+    ngBulle(visiteTete() + '<p>Le montage de base, c’est bon 🎉<br>Tu veux apprendre autre chose ? Si tu en as besoin, choisis :</p>' +
+      VBONUS.map((k) => ngBtn('vb:' + k, GUIDES[k].t + (ngFait.includes(k) ? ' <span class="ngok">✓</span>' : ''))).join('') +
+      ngBtn('vskip', 'Non, on continue ➜', 'ngoui') + ngBtn('vstop', 'J’arrête là', 'ngfin'), null, null, true);
+    return;
+  }
+  if (it.k === '*fin') {
+    visiteSauve('fini'); NG.vis = false; NG.run++; ngShow(true);
+    ngBulle('<p><b>Bravo, tu sais tout faire ! 🎉</b></p><p>Si tu oublies quelque chose : clique sur moi, en bas à droite (« Aide »).</p>' + ngBtn('x', 'Merci ! ✕', 'ngfin'), ngRings(['#ngaide']));
+    return;
+  }
+  ngGuide(it.k);
+}
+function visiteBoutonMenu() {
+  return visiteEnCours() ? ngBtn('vgo', '🧭 Reprendre la visite guidée (chapitre ' + VISITE[VIS.i].c + ' : ' + VCHAP[VISITE[VIS.i].c] + ')', 'ngoui') + ngBtn('vrestart', '🧭 Recommencer la visite au début')
+    : ngBtn('vrestart', '🧭 Visite guidée : de A à Z, jusqu’à l’envoi à tes profs', 'ngoui');
+}
+// première ouverture : le bonhomme propose la visite (devant la fenêtre des projets si elle est ouverte)
+{ const essai = () => {
+    if (VIS.i !== null || /[?&]nointro\b/.test(location.search)) return;
+    const d = document.querySelector('dialog[open]');
+    if (NG.peeked || $('nguide').classList.contains('on') || (d && d.id !== 'projdlg')) return setTimeout(essai, 1500);
+    NG.peeked = true; NG.run++; ngShow(true, d || null); ngRings(null);
+    ngBulle('<p><b>Salut ! 👋</b> C’est ta première fois dans Nano ?</p><p>Je te guide de A à Z : créer ton projet, mettre ta musique, faire ton montage… jusqu’à l’envoyer à tes profs.</p>' +
+      ngBtn('vgo', 'Oui, guide-moi ! ➜', 'ngoui') + ngBtn('vlater', 'Plus tard') + ngBtn('vnon', 'Non merci', 'ngnon'), null);
+  };
+  setTimeout(essai, 1200); }
 
 // « Lâche les fichiers pour les importer » : seulement pour de vrais fichiers, et ça ne reste jamais affiché
 ['dragenter', 'dragover'].forEach((t) => document.addEventListener(t, (e) => { const ty = e.dataTransfer && e.dataTransfer.types; if (!ty || ![...ty].includes('Files')) { e.stopImmediatePropagation(); editor.classList.remove('over'); } }, true));
@@ -12730,7 +12832,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '1.0';
+const NANO_VERSION = '1.1';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 async function majVerifier() {
