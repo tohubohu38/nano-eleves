@@ -1901,6 +1901,11 @@ window.NINO_CONFIG = {
   #majbandeau[popover] { inset: auto; top: 10px; left: 50%; margin: 0; overflow: visible; }
   .ngbub .ngson { float: right; margin: -4px -4px 4px 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f2f2f7; font-size: 15px; line-height: 30px; cursor: pointer; padding: 0; position: relative; z-index: 3; }
   .ngbub .ngson:hover { background: #e5e5ea; }
+  .setver { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 0 2px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); font-size: 13px; color: #aeaeb2; }
+  .setver #setver { font-weight: 700; color: #e5e5ea; }
+  .setver #setmajmsg.ok { color: #30d158; } .setver #setmajmsg.ko { color: #ff9f0a; }
+  .ngbub .ngvis .ngdebut { float: right; margin: -2px 6px 0 6px; padding: 2px 8px; border: 0; border-radius: 999px; background: #f2f2f7; color: #636366; font: 700 11px system-ui, sans-serif; cursor: pointer; }
+  .ngbub .ngvis .ngdebut:hover { background: #e5e5ea; color: #1c1c1e; }
   @media (max-width: 640px) { :root { --hw: 112px; } .th .db { display: none; } }
 </style>
 </head>
@@ -2523,6 +2528,7 @@ window.NINO_CONFIG = {
           <label><input type="radio" name="ripple" id="rip2"><span>Toutes les pistes</span></label>
         </div>
       </section>
+      <div class="setver"><span id="setver"></span><button id="setmaj" type="button" class="setreset">🔄 Vérifier les mises à jour</button><span id="setmajmsg" role="status"></span></div>
     </div>
     <div class="dbar setbar"><button id="setreset" type="button" class="setreset">↺ Réglages par défaut</button><button id="profopen" type="button" class="setreset">🔒 Espace profs</button><button data-close class="primary">OK</button></div>
   </dialog>
@@ -12378,7 +12384,7 @@ $('ngbub').addEventListener('click', (e) => {
   if (k === 'demo') { if (NG.st && NG.st.demo) demoJouer(NG.st.demo); }
   else if (k === 'tutos') { ngFin(); $('etutos').click(); }   // les tutos vidéo (à part, pour le moment)
   else if (k === 'next') { if (NG.next) NG.next(); }
-  else if (k === 'vgo') visiteLancer(); else if (k === 'vrestart') { visiteSauve(0); visiteLancer(); }
+  else if (k === 'vgo') visiteLancer(); else if (k === 'vrestart' || k === 'vdebut') { visiteSauve(0); visiteLancer(); }
   else if (k === 'vskip') { visiteSauve(VIS.i + 1); visiteLancer(); } else if (k === 'vstop') visiteStop();
   else if (k === 'vlater') ngFin(); else if (k === 'vnon') { visiteSauve('non'); ngFin(); }
   else if (k.startsWith('vs:') || k.startsWith('vb:')) { NG.vis = true; NG.visSub = k[1] === 's' ? 'son' : 'bonus'; ngGuide(k.slice(3)); }
@@ -12806,8 +12812,9 @@ function visiteSauve(v) { VIS.i = v; try { localStorage.setItem('nino-visite', S
 const visiteEnCours = () => typeof VIS.i === 'number' && VIS.i > 0 && VIS.i < VISITE.length;
 function visiteTete() {
   if (!NG.vis) return '';
-  if (NG.visSub === 'bonus') return '<p class="ngvis">🧭 Visite · Bonus</p>';
-  const it = VISITE[VIS.i]; return it ? '<p class="ngvis">🧭 Chapitre ' + it.c + ' sur 8 · ' + VCHAP[it.c] + '</p>' : '';
+  const debut = '<button type="button" class="ngdebut" data-g="vdebut" title="Recommencer la visite guidée au début">⏮ Recommencer</button>';
+  if (NG.visSub === 'bonus') return '<p class="ngvis">' + debut + '🧭 Visite · Bonus</p>';
+  const it = VISITE[VIS.i]; return it ? '<p class="ngvis">' + debut + '🧭 Chapitre ' + it.c + ' sur 8 · ' + VCHAP[it.c] + '</p>' : '';
 }
 function visiteAvance() { if (NG.visSub === 'bonus' || NG.visFait) return; NG.visFait = true; visiteSauve(VIS.i + 1); }
 function visiteBoutons() {
@@ -12874,7 +12881,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '1.2';
+const NANO_VERSION = '1.3';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 async function majVerifier() {
@@ -12915,6 +12922,18 @@ function majBandeau(v) {
   placer();
 }
 setTimeout(majVerifier, 4000);
+// ⚙️ Réglages : la version de Nano, et « Vérifier les mises à jour » (même si « Plus tard » a été cliqué)
+$('setver').textContent = 'Nano version ' + NANO_VERSION;
+$('setmaj').addEventListener('click', async () => {
+  const m = $('setmajmsg'), bt = $('setmaj'); bt.disabled = true; m.className = ''; m.textContent = 'Recherche…';
+  let v = null; try { const r = await fetch(MAJ_URL + 'version.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = await r.json(); } catch (e) {}
+  bt.disabled = false;
+  if (!v || !v.version) { m.className = 'ko'; m.textContent = 'Impossible de vérifier : es-tu connecté à Internet ?'; return; }
+  if (!majPlusRecente(v.version, NANO_VERSION)) { m.className = 'ok'; m.textContent = '✔ Tu as la dernière version.'; return; }
+  m.className = 'ok'; m.textContent = '🎉 Version ' + v.version + ' disponible : regarde en haut de l’écran.';
+  try { localStorage.removeItem('nanoMajPlusTard'); } catch (e) {}
+  if ($('majbandeau')) $('majbandeau').remove(); majBandeau(v);
+});
 // ================= Courbe de volume des items =================
 function envAt(c, o) {
   const p = c.envPts; if (!p || !p.length) return 1;
