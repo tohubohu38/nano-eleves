@@ -1,7 +1,9 @@
 {
-  "version": "1.5",
+  "version": "1.6",
   "nouveautes": [
-    "Visite guidée : bouton « 📖 Chapitres » pour choisir un chapitre à tout moment",
-    "La frise des chapitres montre une image par chapitre"
+    "Nouveau tuto « 📱 Monter une vidéo filmée avec mon téléphone »",
+    "Bouton « Annuler » pendant la création d'un MP3, d'un WAV ou d'une vidéo",
+    "Bulles d'aide en couleur sur les boutons, et « Zoom préc. » revient jusqu'à 10 zooms en arrière",
+    "Micro : ta voix s'entend des deux côtés"
   ]
 }
