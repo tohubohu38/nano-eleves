@@ -1,9 +1,9 @@
 {
-  "version": "1.6",
+  "version": "1.7",
   "nouveautes": [
-    "Nouveau tuto « 📱 Monter une vidéo filmée avec mon téléphone »",
-    "Bouton « Annuler » pendant la création d'un MP3, d'un WAV ou d'une vidéo",
-    "Bulles d'aide en couleur sur les boutons, et « Zoom préc. » revient jusqu'à 10 zooms en arrière",
-    "Micro : ta voix s'entend des deux côtés"
+    "Montage vidéo : le son s'affiche sous les blocs vidéo, et tous les effets (sauf Vitesse) marchent sur la vidéo",
+    "Fondu enchaîné entre deux vidéos, sans écran noir",
+    "Tuto vidéo téléphone plus précis (transfert, import, montage)",
+    "La lecture affiche la vidéo même si tu démarres avant le bloc"
   ]
 }
