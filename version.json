@@ -1,9 +1,9 @@
 {
-  "version": "1.7",
+  "version": "1.8",
   "nouveautes": [
-    "Montage vidéo : le son s'affiche sous les blocs vidéo, et tous les effets (sauf Vitesse) marchent sur la vidéo",
-    "Fondu enchaîné entre deux vidéos, sans écran noir",
-    "Tuto vidéo téléphone plus précis (transfert, import, montage)",
-    "La lecture affiche la vidéo même si tu démarres avant le bloc"
+    "Fenêtre d'effets plus simple : un clic sur un effet, et ses réglages s'affichent à côté",
+    "Réglages rangés en 3 parties, et la vue ne saute plus de page pendant la lecture (option dans les Réglages)",
+    "Renommer une piste directement sur son nom, et « Je suis perdu » sous « Aide »",
+    "Tutos améliorés avec la voix de Marie Alice : vidéo, musiques créées, enregistrer l'ordi, courbe de volume, fondu enchaîné"
   ]
 }
