@@ -1,9 +1,10 @@
 {
-  "version": "1.8",
+  "version": "1.9",
   "nouveautes": [
-    "Fenêtre d'effets plus simple : un clic sur un effet, et ses réglages s'affichent à côté",
-    "Réglages rangés en 3 parties, et la vue ne saute plus de page pendant la lecture (option dans les Réglages)",
-    "Renommer une piste directement sur son nom, et « Je suis perdu » sous « Aide »",
-    "Tutos améliorés avec la voix de Marie Alice : vidéo, musiques créées, enregistrer l'ordi, courbe de volume, fondu enchaîné"
+    "Inscriptions : case « Musicien », deux lignes de noms par défaut, et bouton bleu clair pour faire une nouvelle inscription",
+    "Tuto inscription refait avec la voix de Marie Alice, qui suit ce qui apparaît à l'écran",
+    "Fenêtre « Aide » : les 5 tutos principaux dans l'ordre du travail",
+    "Micro : le son est mis en mono avec le bon côté, et l'alerte « Ça sature » se ferme et ne se déclenche plus au démarrage",
+    "« Créer / Partager » : on choisit soi-même sa musique, et on peut retirer les anciennes inscriptions de la liste"
   ]
 }
