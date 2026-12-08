@@ -1,10 +1,9 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "nouveautes": [
-    "Le logiciel est maintenant 100 % son : la vidéo est retirée (on n'importe et on ne crée plus que des MP3 ou des WAV)",
-    "« Partager » : on peut retrouver l'inscription de son groupe faite sur un autre ordinateur (recherche par prénom ou nom)",
-    "« Partager » : le morceau choisi monte en haut de la fenêtre, et la barre d'envoi se voit tout de suite",
-    "Tutos : on dit toujours « bloc de son », voix de Marie Alice améliorées, bouton Lecture montré dans le tuto des fondus",
-    "Enregistrer l'ordi : la fenêtre orange explique d'abord d'ouvrir l'onglet de ta musique"
+    "Micro : le niveau baisse tout seul quand le son est trop fort (moins de saturation)",
+    "Enregistrer l'ordi : l'écran ne saute plus quand on arrête l'enregistrement",
+    "Envoi sur le Drive : plus aucun accent ni caractère spécial dans le nom du fichier (lisible sur Mac)",
+    "Ouverture d'un projet : le message dit maintenant quels sons manquent"
   ]
 }

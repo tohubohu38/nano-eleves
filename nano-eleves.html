@@ -5420,7 +5420,7 @@ async function toggleRec(mode) {
   let stream, audio;
   try {
     if (mode === 'mic') {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
     } else {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { msg('Ton navigateur ne sait pas capturer le son (utilise Chrome ou Edge sur PC)'); return; }
       const keep = window.PCS && window.PCS.getAudioTracks().some((t) => t.readyState === 'live');
@@ -9604,8 +9604,9 @@ function ecoleUI() {
   $('e-split').disabled = !has;
   const r = !!rec;
   const rPc = r && rec.mode !== 'mic', rMic = r && rec.mode === 'mic';
-  $('e-pc').classList.toggle('rec', rPc); $('e-pc').querySelector('.ecap').innerHTML = rPc ? 'Stop' : 'Enregistrer<br>l’ordi'; $('e-pc').disabled = rMic;
+  $('e-pc').classList.toggle('rec', rPc); $('e-pc').querySelector('.ecap').innerHTML = rPc ? 'Stop<br><span style="visibility:hidden">l’ordi</span>' : 'Enregistrer<br>l’ordi';   // « Stop » garde 2 lignes : la barre ne change pas de hauteur (sinon tout l'écran saute à l'arrêt) $('e-pc').disabled = rMic;
   $('e-mic').classList.toggle('rec', rMic); $('e-mic').querySelector('.ecap').textContent = rMic ? 'Stop' : 'Micro'; $('e-mic').disabled = rPc;
+  if (window.ninoVeille) window.ninoVeille();   // le style « en cours » (texte en gras) change en même temps que le texte du bouton : sinon « Enregistrer l’ordi » en gras élargit la barre, qui passe sur 2 lignes un instant (saut de l'écran)
   const hasV = videoClips().length > 0;
   for (const id of ['e-rot', 'e-vmute', 'e-vtext']) $(id).disabled = !hasV;
   if (window.vpanelFit) vpanelFit();
@@ -10214,7 +10215,7 @@ function drvPersonnes() {
     return { p, n, row: r };
   });
 }
-const sansAccents = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const sansAccents = (s) => String(s || '').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // é → e, ç → c, œ → oe… (noms de fichiers lisibles sur Mac)
 const drvNomFichier = (ps) => ps.map((x) => sansAccents(x.p).toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '_' + sansAccents(x.n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')).join('_');
 const drvExt = (f) => ((f && f.name.match(/\.[a-z0-9]+$/i)) || [''])[0].toLowerCase();
 function drvApercu() {
@@ -10329,7 +10330,7 @@ async function driveSendOne(d, f) {
   { const bar = document.querySelector('#drv-upload .rbar'); if (bar) { bar.classList.remove('det'); bar.querySelector('span').style.width = ''; } $('drvpct').textContent = ''; }
   if (!f.size) return 'il est vide';
   if (f.size > DRIVE_TAILLE_MAX_MO * 1048576) return 'trop lourd (' + mo(f.size) + ', maximum ' + DRIVE_TAILLE_MAX_MO + ' Mo)';
-  const k = DRV.files.indexOf(f), nomEnvoi = DRV.fichier ? DRV.fichier + (DRV.files.length > 1 ? '_' + (k + 1) : '') + drvExt(f) : f.name;
+  const k = DRV.files.indexOf(f), nomEnvoi = DRV.fichier ? DRV.fichier + (DRV.files.length > 1 ? '_' + (k + 1) : '') + drvExt(f) : sansAccents(f.name).replace(/[^A-Za-z0-9._-]+/g, '-');   // jamais d'accent ni de cédille dans le nom envoyé
   const url = d.webhook + (d.webhook.includes('?') ? '&' : '?') + 'filename=' + encodeURIComponent(nomEnvoi) +
     '&eleve=' + encodeURIComponent(DRV.eleve || '') + '&source=' + encodeURIComponent('bouton NANO') + '&mdp=' + encodeURIComponent(DRV.mdp || '') + '&groupe=' + encodeURIComponent(DRV.groupe || '');
   try {
@@ -13650,7 +13651,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '2.0';
+const NANO_VERSION = '2.1';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 // lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)
@@ -13817,7 +13818,7 @@ $('setmaj').addEventListener('click', async () => {
     [/^(Impossible d'ouvrir ce projet|Pas de fichier projet dans ce dossier|Ce dossier ne contient pas de projet|Ce fichier n'est pas un projet emporté)/, 'Ce projet n’a pas pu être ouvert.' + REPRISE],
     [/^(Échec de l'enregistrement|Échec de la sauvegarde)/, 'Ton projet n’a pas pu être sauvé.' + REPRISE],
     [/^(Le logiciel n'a pas le droit|Accès au dossier refusé|Autorisation refusée|Dossier inaccessible|Le logiciel ne peut pas ranger de projet)/, 'Le logiciel n’a pas le droit d’écrire dans le dossier de ton projet.' + REPRISE],
-    [/^Projet ouvert, mais fichiers introuvables/, 'Certains fichiers de ton projet sont introuvables.' + REPRISE],
+    [/^Projet ouvert, mais fichiers introuvables : (.*)$/s, (m) => 'Ton projet est ouvert, mais ces sons n’ont pas pu être chargés : ' + m[1] + '.\n\nIls ont été déplacés, renommés ou supprimés du dossier « media » de ton projet, ou ce sont d’anciennes vidéos. Le reste de ton montage est bien là.'],
     [/^Impossible de copier le fichier dans le dossier media/, 'Ton fichier n’a pas pu être rangé dans le dossier de ton projet.' + REPRISE],
     [/^Renommage impossible/, 'Le nom n’a pas pu être changé.' + REPRISE],
     [/^Suppression impossible/, 'Ça n’a pas pu être supprimé.' + REPRISE],
