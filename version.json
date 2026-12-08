@@ -1,9 +1,9 @@
 {
-  "version": "2.2",
+  "version": "2.3",
   "nouveautes": [
-    "Envoi au département danse : nouveau message de fin, plus clair",
-    "Mes fichiers créés : on voit « ✔ envoyé le … » sur les fichiers déjà envoyés",
-    "Plus de lien vers le dossier Drive dans le logiciel",
-    "Fondus : petite correction quand on sépare deux blocs de son qui se chevauchaient"
+    "Le logiciel ouvert dans deux onglets : plus de travail effacé, un seul onglet travaille à la fois",
+    "Récupération : le dernier travail revient bien après une fermeture brutale (aussi dans « Emporter »)",
+    "Mes fichiers créés : renommer garde la marque « ✔ envoyé », un seul fichier écouté à la fois",
+    "Envoi de plusieurs fichiers : marques et numéros (_1, _2) gardés, même en réessayant"
   ]
 }

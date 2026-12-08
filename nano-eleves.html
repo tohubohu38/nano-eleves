@@ -9799,7 +9799,9 @@ async function writeProjectFile(backup) {
   }
   await wfile(EP.dir, EP.file, projText(json));
 }
+var ONGLET_INACTIF = false;   // le logiciel est ouvert dans un autre onglet : cet onglet ne sauvegarde plus rien
 async function saveMyProject() {
+  if (ONGLET_INACTIF) return;
   if (!EP.dir) {
     const n = await ask('Nom du projet', S.name && S.name !== 'projet' && S.name !== 'Nouveau projet' ? S.name : ''); if (n === null) return;
     const name = n.trim() || 'Mon projet';
@@ -9819,7 +9821,7 @@ async function saveMyProject() {
 let qsTimer = null;
 function scheduleQuickSave() { if (!EP.dir || !S.dirty) return; clearTimeout(qsTimer); qsTimer = setTimeout(quickSave, 2000); }
 async function quickSave() {
-  if (!EP.dir || !S.dirty) return;
+  if (ONGLET_INACTIF || !EP.dir || !S.dirty) return;
   if (syncing) { scheduleQuickSave(); return; }
   try {
     await syncMedia();
@@ -9829,7 +9831,7 @@ async function quickSave() {
 }
 // sauvegarde automatique dans autosaves/ toutes les 2 minutes s'il y a du nouveau
 async function folderAutosave() {
-  if (!EP.dir || !S.dirty || syncing) return;
+  if (ONGLET_INACTIF || !EP.dir || !S.dirty || syncing) return;
   try {
     if (!(await permOk(EP.dir, false))) return;
     const { json } = buildProject(); json.name = S.name;
@@ -9853,6 +9855,17 @@ async function migrateOld(dir) {
     await dir.removeEntry(old, { recursive: true }).catch(() => {});
   }
 }
+// le projet tel que l'élève l'a laissé : la copie automatique la plus récente qui se lit bien, si elle est plus récente que le fichier projet
+// (une copie coupée net, page fermée pendant l'écriture, est vide ou abîmée : on la saute)
+async function dernierTravail(dir, fh) {
+  const mf = await fh.getFile(); let json = JSON.parse(await mf.text()), fromAuto = false;
+  try {
+    const fs = []; for (const h of await listDir(await subDir(dir, 'autosaves'))) if (h.kind === 'file') { const f = await h.getFile(); if (f.size > 0 && f.lastModified > mf.lastModified) fs.push(f); }
+    fs.sort((a, b) => b.lastModified - a.lastModified);
+    for (const f of fs) { try { const j = JSON.parse(await f.text()); if (j && Array.isArray(j.tracks)) { json = j; fromAuto = true; break; } } catch (e) {} }
+  } catch (e) {}
+  return { json, fromAuto };
+}
 async function openProjectDir(dir, fh, jsonOverride) {
   if (!(await saveBeforeLeave())) return false;
   if (!(await permOk(dir, true))) { msg('Accès au dossier refusé'); return false; }
@@ -9861,12 +9874,7 @@ async function openProjectDir(dir, fh, jsonOverride) {
   let json = jsonOverride, fromAuto = false;
   if (!json) {
     // comme si rien ne s'était passé : si une sauvegarde automatique est plus récente, c'est elle qu'on rouvre
-    const mf = await fh.getFile(); json = JSON.parse(await mf.text());
-    try {
-      let af = null;
-      for (const h of await listDir(await subDir(dir, 'autosaves'))) if (h.kind === 'file') { const f = await h.getFile(); if (!af || f.lastModified > af.lastModified) af = f; }
-      if (af && af.lastModified > mf.lastModified) { json = JSON.parse(await af.text()); fromAuto = true; }
-    } catch (e) {}
+    ({ json, fromAuto } = await dernierTravail(dir, fh));
   }
   const media = await subDir(dir, 'media');
   await loadProject(json, async (n) => (await media.getFileHandle(n)).getFile());
@@ -9921,13 +9929,13 @@ async function openProjects() {
           if (folder && folder !== r.dir.name) { try { await ROOT.dir.getDirectoryHandle(folder); msg('Tu as déjà un projet « ' + folder + ' »'); return; } catch (err) {} }
           const json = JSON.parse(await (await r.fh.getFile()).text()); json.name = n.trim();
           await wfile(r.dir, r.fh.name, projText(json));
-          if (folder && folder !== r.dir.name) await r.dir.move(folder);
+          if (folder && folder !== r.dir.name) { const k0 = 'nino-envoyes:' + r.dir.name; await r.dir.move(folder); try { const v = localStorage.getItem(k0); if (v !== null) { localStorage.setItem('nino-envoyes:' + folder, v); localStorage.removeItem(k0); } } catch (e) {} }   // les marques « envoyé » suivent le projet
           if (cur) { EP.dir = r.dir; PROJ.pid = r.dir.name; S.name = n.trim(); updateProjectLabel(); idbPut('kv', 'lastProj', r.dir.name).catch(() => {}); }
         } catch (err) { msg('Renommage impossible (' + err.message + ')'); }
         openProjects();
       } else if (a === 'del') {
         if (!await askYes('Supprimer définitivement le projet « ' + r.name + ' » ?\n\nTout est effacé : ses fichiers, ses sauvegardes et ses créations.', 'Supprimer', true)) return;
-        try { await ROOT.dir.removeEntry(r.dir.name, { recursive: true }); } catch (err) { msg('Suppression impossible (' + err.message + ')'); }
+        try { await ROOT.dir.removeEntry(r.dir.name, { recursive: true }); try { localStorage.removeItem('nino-envoyes:' + r.dir.name); } catch (e) {} } catch (err) { msg('Suppression impossible (' + err.message + ')'); }
         if (cur) { EP.dir = null; PROJ.pid = null; updateProjectLabel(); }
         openProjects();
       }
@@ -9954,7 +9962,7 @@ async function takeProject(dir, name) {
   try {
     if (EP.dir && dir.name === EP.dir.name && S.dirty) await saveMyProject();
     const fh = await projFileOf(dir); if (!fh) throw new Error('fichier projet introuvable');
-    const json = JSON.parse(await (await fh.getFile()).text());
+    const { json } = await dernierTravail(dir, fh);   // même le travail pas encore sauvegardé (page fermée sans sauver)
     const avecReglages = window.__emporterReglages !== undefined ? window.__emporterReglages : await askOuiNon('🎒 Emporter aussi tes réglages ?\n\n(zoom, souris, boucle, enregistrement, redimensionnement, auto-décalage)'); window.__emporterReglages = undefined;
     if (avecReglages) json.nanoSettings = readSettings();
     // TOUT le dossier du projet voyage : media, Créations, backups, autosaves… (sauf le fichier projet, mis en tête)
@@ -10013,20 +10021,20 @@ async function saveBeforeLeave() {
   return true;
 }
 addEventListener('beforeunload', (e) => {
-  if (EP.dir && S.dirty) {
+  if (!ONGLET_INACTIF && EP.dir && S.dirty) {
     saveMyProject(); folderAutosave(); // on sauvegarde tout de suite…
     e.preventDefault(); e.returnValue = ''; // …et le navigateur demande de confirmer la fermeture
   }
 });
 // ---- pas de Nano sans projet : la fenêtre « Mes projets » reste ouverte tant qu'aucun projet n'est ouvert ----
 $('projdlg').addEventListener('cancel', (e) => { if (!EP.dir) { e.preventDefault(); msg('Crée ou ouvre d\'abord un projet'); } });
-$('projdlg').addEventListener('close', () => { if (!EP.dir) setTimeout(openProjects, 0); });
+$('projdlg').addEventListener('close', () => { if (!EP.dir && !ONGLET_INACTIF) setTimeout(openProjects, 0); });
 $('projcreate').addEventListener('click', createProject);
 $('projnewname').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); createProject(); } });
 $('projbring').addEventListener('click', (e) => { e.preventDefault(); $('projbringfile').click(); });
 $('projbringfile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bringProject(f); });
 // ouverture automatique au démarrage (comme dans Reaper)
-setTimeout(() => { if (!document.querySelector('dialog[open]')) openProjects(); }, 300);
+setTimeout(() => { if (!ONGLET_INACTIF && !document.querySelector('dialog[open]')) openProjects(); }, 300);
 // balai : tout effacer sauf les fichiers créés
 async function broom() {
   if (!allClips().length && !EP.dir) { msg('Le projet est déjà vide'); return; }
@@ -10332,7 +10340,7 @@ async function driveSendOne(d, f) {
   { const bar = document.querySelector('#drv-upload .rbar'); if (bar) { bar.classList.remove('det'); bar.querySelector('span').style.width = ''; } $('drvpct').textContent = ''; }
   if (!f.size) return 'il est vide';
   if (f.size > DRIVE_TAILLE_MAX_MO * 1048576) return 'trop lourd (' + mo(f.size) + ', maximum ' + DRIVE_TAILLE_MAX_MO + ' Mo)';
-  const k = DRV.files.indexOf(f), nomEnvoi = DRV.fichier ? DRV.fichier + (DRV.files.length > 1 ? '_' + (k + 1) : '') + drvExt(f) : sansAccents(f.name).replace(/[^A-Za-z0-9._-]+/g, '-');   // jamais d'accent ni de cédille dans le nom envoyé
+  const k = f.__k != null ? f.__k : DRV.files.indexOf(f), nomEnvoi = DRV.fichier ? DRV.fichier + (DRV.multi || DRV.files.length > 1 ? '_' + (k + 1) : '') + drvExt(f) : sansAccents(f.name).replace(/[^A-Za-z0-9._-]+/g, '-');   // jamais d'accent ni de cédille dans le nom envoyé
   const url = d.webhook + (d.webhook.includes('?') ? '&' : '?') + 'filename=' + encodeURIComponent(nomEnvoi) +
     '&eleve=' + encodeURIComponent(DRV.eleve || '') + '&source=' + encodeURIComponent('bouton NANO') + '&mdp=' + encodeURIComponent(DRV.mdp || '') + '&groupe=' + encodeURIComponent(DRV.groupe || '');
   try {
@@ -10370,6 +10378,7 @@ async function driveUpload(d) {
     DRV.checking = false; sb.disabled = false; sb.innerHTML = lbl;
     { const c = $('drvpourlist').querySelector('input:checked'); DRV.groupe = !$('drvpour').hidden && c ? c.value : ''; }   // case « Réception musique » : seulement l'inscription choisie
   }
+  if (d) { DRV.files.forEach((f, i) => { f.__k = i; }); DRV.multi = DRV.files.length > 1; }   // numéros _1, _2… gardés si on réessaie
   d = d || DRV.dest; DRV.dest = d;
   if (!/^https:\/\//.test(d.webhook || '')) return driveDone(false, 'Dossier pas configuré', 'Préviens le département danse.', 'Pour le prof : adresse du dossier « ' + d.nom + ' » à mettre dans le logiciel.');
   DRV.busy = true; DRV.annule = false; $('drvstop').disabled = false; drvScreen('upload');
@@ -10381,15 +10390,14 @@ async function driveUpload(d) {
     $('drvcount').textContent = DRV.files.length > 1 ? 'Fichier ' + (i + 1) + ' sur ' + DRV.files.length : 'Envoi…';
     const err = await driveSendOne(d, f);
     if (err === 'ANNULE') break;
-    if (err) fails.push({ f, err });
+    if (err) fails.push({ f, err }); else envoisNoter([f]);   // marque « ✔ envoyé » dès qu'un fichier est arrivé
   }
   clearInterval(tick); DRV.busy = false; DRV.ctl = null;
   if (DRV.annule) { DRV.annule = false; drvScreen('choose'); msg('Envoi annulé. (S’il était presque fini, le fichier est peut-être quand même arrivé.)'); return; }   // « Annuler l'envoi »
   const okN = DRV.files.length - fails.length;
   if (!fails.length) {
-    driveDone(true, 'C\'est envoyé !', (okN > 1 ? 'Tes ' + okN + ' fichiers sont' : 'Ton fichier est') + ' bien arrivé. C’est le département danse qui le reçoit.', 'Envoyé au nom de : ' + DRV.eleve + (DRV.fichier ? ' · fichier : ' + DRV.fichier + drvExt(DRV.files[0]) : ''));
+    driveDone(true, 'C\'est envoyé !', (okN > 1 ? 'Tes ' + okN + ' fichiers sont' : 'Ton fichier est') + ' bien arrivé. C’est le département danse qui le reçoit.', 'Envoyé au nom de : ' + DRV.eleve + (DRV.fichier ? ' · fichier' + (DRV.files.length > 1 ? 's' : '') + ' : ' + DRV.files.map((f) => DRV.fichier + (DRV.multi ? '_' + (f.__k + 1) : '') + drvExt(f)).join(', ') : ''));
     msg('☁️ Envoyé sur le Drive (dossier « ' + d.nom + ' »)');
-    envoisNoter(DRV.files);
     DRV.files = [];
   } else {
     if (fails.some((x) => x.err === 'MDP')) { drvScreen('choose'); drvMdpErr(true); return; } // mauvais mot de passe : on le redemande
@@ -10943,15 +10951,17 @@ async function openRenders(fresh, forDrive) {
     li.querySelector('b').textContent = h.name;
     li.querySelector('.pact').addEventListener('click', async (e) => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return;
-      if (a === 'play') { const box = li.querySelector('.pmedia'); if (box.firstChild) { box.innerHTML = ''; return; } const m = document.createElement(/video|mp4$/.test(f.type || h.name) ? 'video' : 'audio'); m.controls = true; m.src = URL.createObjectURL(f); m.autoplay = true; box.appendChild(m); }
+      if (a === 'play') { const box = li.querySelector('.pmedia'); if (box.firstChild) { box.innerHTML = ''; return; } list.querySelectorAll('.pmedia').forEach((x) => { if (x !== box) x.innerHTML = ''; });   // un seul fichier écouté à la fois
+        const m = document.createElement(/video|mp4$/.test(f.type || h.name) ? 'video' : 'audio'); m.controls = true; m.src = URL.createObjectURL(f); m.autoplay = true; box.appendChild(m); }
       else if (a === 'drive') sendToDrive([f]);
       else if (a === 'ren') {
         const ext = (h.name.match(/\.[^.]+$/) || [''])[0];
-        const n = await ask('Nouveau nom du fichier', h.name.slice(0, h.name.length - ext.length)); if (n === null) return;
-        const nn = safeFolder(n.trim()); if (!nn) { msg('Ce nom ne convient pas'); return; }
+        let n = await ask('Nouveau nom du fichier', h.name.slice(0, h.name.length - ext.length)); if (n === null) return;
+        n = n.trim(); if (ext && n.toLowerCase().endsWith(ext.toLowerCase())) n = n.slice(0, -ext.length).trim();   // « final.mp3 » tapé : pas de « final.mp3.mp3 »
+        const nn = safeFolder(n); if (!nn) { msg('Ce nom ne convient pas'); return; }
         if (nn + ext === h.name) return;
         if (await exists(rd, nn + ext)) { msg('Il y a déjà un fichier « ' + nn + ext + ' »'); return; }
-        try { await wfile(rd, nn + ext, f); await rd.removeEntry(h.name); msg('Renommé en « ' + nn + ext + ' »'); openRenders(nn + ext === fresh ? fresh : null); }
+        try { await wfile(rd, nn + ext, f); await rd.removeEntry(h.name); try { const o = ENVOIS.lire(); if (o[h.name]) { o[nn + ext] = o[h.name]; delete o[h.name]; ENVOIS.ecrire(o); } } catch (e) {} msg('Renommé en « ' + nn + ext + ' »'); openRenders(nn + ext === fresh ? fresh : null); }
         catch (err) { msg('Renommage impossible (' + err.message + ')'); }
       }
       else if (a === 'dl') { EXP.noDownload = false; download(f, h.name); msg('⬇ ' + h.name + ' est dans tes Téléchargements'); }
@@ -11809,7 +11819,7 @@ window.remettreBarre = () => { barreIds = BARRE_DEFAUT.slice(); majBarre(); };
     inp.className = 'rnom'; inp.value = nom.slice(0, nom.length - ext.length); b.hidden = true; b.after(inp); inp.focus(); inp.select();
     let fini = false;
     const fin = (ok) => { if (fini) return; fini = true; const v = inp.value.trim(); inp.remove(); b.hidden = false;
-      if (ok && v && v + ext !== nom) { window.__renomVal = v; window.__renomPaire = { vieux: nom, neuf: v + ext }; try { const o = ENVOIS.lire(); if (o[nom]) { o[v + ext] = o[nom]; delete o[nom]; ENVOIS.ecrire(o); } } catch (e) {} r.querySelector('.pact [data-a="ren"]').click(); } };   // renommé : la marque « envoyé » suit le fichier
+      if (ok && v && v + ext !== nom) { window.__renomVal = v; window.__renomPaire = { vieux: nom, neuf: v + ext }; r.querySelector('.pact [data-a="ren"]').click(); } };   // renommé : la marque « envoyé » suit le fichier
     inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') fin(true); else if (e.key === 'Escape') { e.preventDefault(); fin(false); } });
     inp.addEventListener('blur', () => fin(true));
     inp.addEventListener('click', (e) => e.stopPropagation());
@@ -13055,11 +13065,12 @@ async function ngGuide(k) {
         NG.next = () => { NG.next = null; NG.memPre = pre; res(true); };
         const att = () => { if (fini) return; if (NG.run !== run) return res(false); if (st.devant && !st.souple && !ngDlg(st).open && !st.ok) { NG.next = null; return res('ferme'); } if (NG.next) { if (st.lire && !(st.devant && !ngDlg(st).open)) ngRings(st.on); setTimeout(att, 350); } }; att(); };
       if (st.lire) return pret();   // rien à faire, juste lire : « Suivant » est déjà vert
+      const okSur = () => { try { return !!st.ok(mem); } catch (e) { return false; } };   // une étape qui plante ne fige jamais l'aide
       const tick = () => { if (fini) return; if (NG.run !== run) { if (cible) cible.removeEventListener('click', onc); return res(false); }
         if (st.devant && !st.souple && !ngDlg(st).open && !st.ok) return res('ferme');
         if (st.auto && st.devant && ngDlg(st).open && $('nguide').parentNode !== ngDlg(st)) { ngShow(true, ngDlg(st)); ngBulle($('ngbub').innerHTML, ngRings(st.on), st.cote ? 'cote' : 'devant'); }   // la fenêtre vient de s'ouvrir : l'aide passe devant, bien placée
-        if (st.auto && st.ok && st.ok(mem)) { NG.flash = true; return res(true); }   // seul passage automatique : attendre un chargement   // fenêtre du tableau fermée plus tôt que prévu
-        if (!$('pctip').hidden) NG.pcVu = true; if (st.ok && st.ok(mem)) return pret(); if (st.back && st.back()) return res('back'); ngRings(st.on); setTimeout(tick, st.auto ? 100 : 350); };
+        if (st.auto && st.ok && okSur()) { NG.flash = true; return res(true); }   // seul passage automatique : attendre un chargement   // fenêtre du tableau fermée plus tôt que prévu
+        if (!$('pctip').hidden) NG.pcVu = true; if (st.ok && okSur()) return pret(); if (st.back && st.back()) return res('back'); ngRings(st.on); setTimeout(tick, st.auto ? 100 : 350); };
       tick();
     });
     if (!fait) return;
@@ -13654,7 +13665,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '2.2';
+const NANO_VERSION = '2.3';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 // lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)
@@ -13942,6 +13953,28 @@ function envoisMarquer() {
   }
 }
 new MutationObserver(envoisMarquer).observe($('rendlist'), { childList: true });   // la liste est refaite : on remet les marques
+
+// ---- un seul onglet à la fois : si le logiciel est ouvert dans un nouvel onglet, celui-ci sauvegarde puis se met en pause (sinon un onglet effacerait le travail de l'autre) ----
+(() => {
+  let bc; try { bc = new BroadcastChannel('nano-onglet'); } catch (e) { return; }
+  const dlg = document.createElement('dialog'); dlg.id = 'ongletdlg';
+  dlg.innerHTML = '<h3>Le logiciel est ouvert dans un autre onglet</h3><p>Pour ne rien perdre, on travaille dans un seul onglet à la fois.</p><p id="ongletmsg"></p><div class="row" style="justify-content:flex-end"><button class="primary" id="ongletici">Travailler dans cet onglet</button></div>';
+  document.body.appendChild(dlg);
+  dlg.addEventListener('cancel', (e) => e.preventDefault());
+  $('ongletici').addEventListener('click', () => { $('ongletici').disabled = true; location.reload(); });   // en se rechargeant, cet onglet met l'autre en pause et reprend le travail le plus récent
+  bc.onmessage = async (e) => {
+    if (!e.data || e.data.t !== 'nouveau' || ONGLET_INACTIF) return;
+    try { if (rec) stopRecNow(); if (playInfo) stopPlay(); } catch (err) {}
+    let txt = 'Tu peux fermer cet onglet.';
+    if (EP.dir && S.dirty) { await saveMyProject(); txt = S.dirty ? '⚠️ La sauvegarde n\'a pas marché : clique sur « Travailler dans cet onglet » pour ne rien perdre.' : 'Ton travail ici est sauvegardé. Tu peux fermer cet onglet.'; }
+    else if (EP.dir) txt = 'Ton travail ici est sauvegardé. Tu peux fermer cet onglet.';
+    ONGLET_INACTIF = true; clearTimeout(qsTimer);
+    document.querySelectorAll('dialog[open]').forEach((d) => { if (d !== dlg) d.close(); });
+    $('ongletmsg').textContent = txt;
+    if (!dlg.open) dlg.showModal();
+  };
+  bc.postMessage({ t: 'nouveau' });
+})();
 // ================= Courbe de volume des items =================
 function envAt(c, o) {
   const p = c.envPts; if (!p || !p.length) return 1;
