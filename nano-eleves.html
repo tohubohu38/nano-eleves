@@ -11,7 +11,7 @@
 window.NINO_CONFIG = {
   "tableauMusiques": "https://script.google.com/macros/s/AKfycbxwF0kT9ccN59Z7UfRTm210MZjJeA2y8fhu8d98zx1lApTtnbTsF7jAeTW9TS7-BNO-/exec",
   "driveDossiers": [
-    { "nom": "Dossier Carte blanche / Examen", "webhook": "https://script.google.com/macros/s/AKfycbyuOSqwwYaoMnVZOw1fCwFb8YbBZw0NQrOUAZj03fsR0PAr2KfacihcqOVT9x5s7m69eA/exec", "lien": "https://drive.google.com/drive/folders/1_dGVhWwXDlIRKzKzv_hRS6Qjg5EXfzFq" }
+    { "nom": "Dossier Carte blanche / Examen", "webhook": "https://script.google.com/macros/s/AKfycbyuOSqwwYaoMnVZOw1fCwFb8YbBZw0NQrOUAZj03fsR0PAr2KfacihcqOVT9x5s7m69eA/exec" }
   ]
 };
 </script>
@@ -2119,6 +2119,7 @@ window.NINO_CONFIG = {
   html body .drvch #drvchgo { flex: 0 0 auto !important; padding: 6px 12px !important; border-radius: 8px !important; border: 0 !important; background: #0a84ff !important; color: #fff !important; font: 600 13px system-ui, sans-serif !important; cursor: pointer !important; }
   html body .drvch #drvchgo:disabled { opacity: .6 !important; cursor: default !important; }
   html body .drvch .drvchmsg { margin: 6px 0 0 !important; font: 12.5px system-ui, sans-serif !important; color: #ffd60a !important; }
+  html body #rendlist .crow .pinfo span.renvoye, html body #rendlist .renvoye { display: block !important; margin-top: 2px !important; font: 600 11px system-ui, sans-serif !important; color: #30d158 !important; }
   @media (max-width: 640px) { :root { --hw: 112px; } .th .db { display: none; } }
 </style>
 </head>
@@ -7865,6 +7866,7 @@ function applyCrossfades() {
       c.wxi = !!c.xfi; c.wxo = !!c.xfo;
       if (c.xfi) { c.fi = Math.min(DEFADE(), Math.floor(c.len / 4)); c.xfi = false; c.fis = 'lin'; }
       if (c.xfo) { c.fo = Math.min(DEFADE(), Math.floor(c.len / 4)); c.xfo = false; c.fos = 'lin'; }
+      if (c.wxi || c.wxo) fixFades(c);   // fondu enchaîné retiré : les 2 fondus doivent tenir dans le bloc
     }
     const l = t.clips.filter((c) => !c.mute).sort((a, b) => a.start - b.start);
     for (let i = 0; i < l.length - 1; i++) {
@@ -10318,7 +10320,7 @@ function driveDone(ok, title, text, details) {
   s.className = 'rscreen ' + (ok ? 'ok' : 'err');
   $('drvdtitle').textContent = title; $('drvdtext').textContent = text || ''; $('drvddet').textContent = details || '';
   const lien = DRV.dest && /^https?:\/\//.test(DRV.dest.lien || '') ? DRV.dest.lien : '';
-  $('drvcheck').hidden = !(ok && lien); if (lien) $('drvcheck').href = lien;
+  $('drvcheck').hidden = true; void lien;   // plus de lien vers le dossier du Drive : les élèves n'y ont pas forcément accès
   $('drvretry').hidden = ok || !DRV.files.length || /configuré/.test(title);
   drvScreen('done');
 }
@@ -10385,8 +10387,9 @@ async function driveUpload(d) {
   if (DRV.annule) { DRV.annule = false; drvScreen('choose'); msg('Envoi annulé. (S’il était presque fini, le fichier est peut-être quand même arrivé.)'); return; }   // « Annuler l'envoi »
   const okN = DRV.files.length - fails.length;
   if (!fails.length) {
-    driveDone(true, 'C\'est envoyé !', (okN > 1 ? 'Tes ' + okN + ' fichiers sont' : 'Ton fichier est') + ' bien arrivé sur le Drive des profs. Tu peux vérifier.', 'Envoyé au nom de : ' + DRV.eleve + (DRV.fichier ? ' · fichier : ' + DRV.fichier + drvExt(DRV.files[0]) : ''));
+    driveDone(true, 'C\'est envoyé !', (okN > 1 ? 'Tes ' + okN + ' fichiers sont' : 'Ton fichier est') + ' bien arrivé. C’est le département danse qui le reçoit.', 'Envoyé au nom de : ' + DRV.eleve + (DRV.fichier ? ' · fichier : ' + DRV.fichier + drvExt(DRV.files[0]) : ''));
     msg('☁️ Envoyé sur le Drive (dossier « ' + d.nom + ' »)');
+    envoisNoter(DRV.files);
     DRV.files = [];
   } else {
     if (fails.some((x) => x.err === 'MDP')) { drvScreen('choose'); drvMdpErr(true); return; } // mauvais mot de passe : on le redemande
@@ -11806,7 +11809,7 @@ window.remettreBarre = () => { barreIds = BARRE_DEFAUT.slice(); majBarre(); };
     inp.className = 'rnom'; inp.value = nom.slice(0, nom.length - ext.length); b.hidden = true; b.after(inp); inp.focus(); inp.select();
     let fini = false;
     const fin = (ok) => { if (fini) return; fini = true; const v = inp.value.trim(); inp.remove(); b.hidden = false;
-      if (ok && v && v + ext !== nom) { window.__renomVal = v; window.__renomPaire = { vieux: nom, neuf: v + ext }; r.querySelector('.pact [data-a="ren"]').click(); } };
+      if (ok && v && v + ext !== nom) { window.__renomVal = v; window.__renomPaire = { vieux: nom, neuf: v + ext }; try { const o = ENVOIS.lire(); if (o[nom]) { o[v + ext] = o[nom]; delete o[nom]; ENVOIS.ecrire(o); } } catch (e) {} r.querySelector('.pact [data-a="ren"]').click(); } };   // renommé : la marque « envoyé » suit le fichier
     inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') fin(true); else if (e.key === 'Escape') { e.preventDefault(); fin(false); } });
     inp.addEventListener('blur', () => fin(true));
     inp.addEventListener('click', (e) => e.stopPropagation());
@@ -13651,7 +13654,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '2.1';
+const NANO_VERSION = '2.2';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 // lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)
@@ -13918,6 +13921,27 @@ new MutationObserver(() => { if ($('projdlg').open || !EP.dir || !NG.st || !GUID
   };
   vpanel.hidden = true;
 }
+
+// ---- « Mes fichiers créés » : marque « ✔ envoyé le … » sur les fichiers bien arrivés au département danse (gardée sur cet ordinateur, par projet) ----
+const ENVOIS = { cle: () => 'nino-envoyes:' + ((EP.dir && EP.dir.name) || ''),
+  lire() { try { return JSON.parse(localStorage.getItem(this.cle()) || '{}') || {}; } catch (e) { return {}; } },
+  ecrire(o) { try { localStorage.setItem(this.cle(), JSON.stringify(o)); } catch (e) {} } };
+function envoisNoter(files) {
+  const o = ENVOIS.lire(), t = new Date(), quand = t.getDate() + '/' + (t.getMonth() + 1) + ' à ' + t.getHours() + 'h' + String(t.getMinutes()).padStart(2, '0');
+  for (const f of files || []) if (f && f.name) o[f.name] = quand;
+  ENVOIS.ecrire(o); envoisMarquer();
+}
+function envoisMarquer() {
+  const o = ENVOIS.lire();
+  for (const r of document.querySelectorAll('#rendlist .crow')) {
+    const b = r.querySelector('.pinfo b'); if (!b) continue;
+    const q = o[b.textContent.trim()]; let m = r.querySelector('.renvoye');
+    if (!q) { if (m) m.remove(); continue; }
+    if (!m) { m = document.createElement('span'); m.className = 'renvoye'; b.parentElement.appendChild(m); }
+    m.textContent = '✔ envoyé le ' + q;
+  }
+}
+new MutationObserver(envoisMarquer).observe($('rendlist'), { childList: true });   // la liste est refaite : on remet les marques
 // ================= Courbe de volume des items =================
 function envAt(c, o) {
   const p = c.envPts; if (!p || !p.length) return 1;

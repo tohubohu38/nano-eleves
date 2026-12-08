@@ -1,9 +1,9 @@
 {
-  "version": "2.1",
+  "version": "2.2",
   "nouveautes": [
-    "Micro : le niveau baisse tout seul quand le son est trop fort (moins de saturation)",
-    "Enregistrer l'ordi : l'écran ne saute plus quand on arrête l'enregistrement",
-    "Envoi sur le Drive : plus aucun accent ni caractère spécial dans le nom du fichier (lisible sur Mac)",
-    "Ouverture d'un projet : le message dit maintenant quels sons manquent"
+    "Envoi au département danse : nouveau message de fin, plus clair",
+    "Mes fichiers créés : on voit « ✔ envoyé le … » sur les fichiers déjà envoyés",
+    "Plus de lien vers le dossier Drive dans le logiciel",
+    "Fondus : petite correction quand on sépare deux blocs de son qui se chevauchaient"
   ]
 }
