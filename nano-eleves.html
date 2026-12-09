@@ -10336,13 +10336,46 @@ function drvProgress(v) { // barre et pourcentage de l'envoi sur le Drive
   const bar = document.querySelector('#drv-upload .rbar'), p = Math.round(Math.max(0, Math.min(1, v)) * 100);
   if (!bar) return; bar.classList.add('det'); bar.querySelector('span').style.width = p + '%'; $('drvpct').textContent = p < 100 ? p + ' %' : 'Presque fini…';
 }
+// Résumé du montage envoyé avec le fichier (colonne « Montage » du tableau des envois) : verdict court + détail
+function resumeMontage() {
+  const SUF = /\s*\((tempo \d+ %|(sans bruit|sans clics|sans voix|hauteur|étouffé)[^)]*)\)$/;
+  const parSon = new Map(); let coupes = 0, fondus = 0, volume = 0, courbe = 0, effets = 0, micro = 0, raccourci = false;
+  const tol = Math.round(0.2 * S.sr), fad = 1.5 * DEFADE();
+  for (const c of allClips()) {
+    if (isMidi(c)) { parSon.set('midi', (parSon.get('midi') || 0) + 1); continue; }
+    const s = S.sources.get(c.src); if (!s || s.silent) continue;
+    const nom = String(s.name || ''), base = nom.replace(SUF, '');
+    if (base !== nom) effets++;
+    parSon.set(base, (parSon.get(base) || 0) + 1);
+    if (/^Micro /.test(nom)) micro = 1;
+    if (c.ss > tol || c.ss + c.len < s.len - tol) raccourci = true;
+    if (c.fi > fad || c.fo > fad || c.xfi || c.xfo) fondus++;
+    if (Math.abs((c.gain == null ? 1 : c.gain) - 1) > 0.01) volume++;
+    if (c.envPts && c.envPts.length) courbe++;
+    effets += ['eq', 'rvb', 'dly', 'tempo', 'nr', 'vx', 'rev', 'mute'].filter((k) => c[k]).length;
+  }
+  const sons = parSon.size; parSon.forEach((n) => { coupes += n - 1; });
+  if (!sons) return { verdict: '', detail: '' };
+  const retouches = fondus + volume + courbe + effets, score = coupes + (sons - 1) + retouches + micro * 2;
+  const verdict = score === 0 && !raccourci ? '⚠️ Tout fait' : score <= 2 ? 'Peu monté' : '✔ Monté';
+  const pl = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
+  const d = [pl(sons, 'son'), pl(coupes, 'coupe')];
+  if (raccourci) d.push('début ou fin raccourci');
+  if (fondus) d.push(pl(fondus, 'fondu'));
+  if (volume) d.push('volume changé');
+  if (courbe) d.push('courbe de volume');
+  if (effets) d.push(pl(effets, 'effet'));
+  if (micro) d.push('voix au micro');
+  return { verdict, detail: d.join(' · ') };
+}
 async function driveSendOne(d, f) {
   { const bar = document.querySelector('#drv-upload .rbar'); if (bar) { bar.classList.remove('det'); bar.querySelector('span').style.width = ''; } $('drvpct').textContent = ''; }
   if (!f.size) return 'il est vide';
   if (f.size > DRIVE_TAILLE_MAX_MO * 1048576) return 'trop lourd (' + mo(f.size) + ', maximum ' + DRIVE_TAILLE_MAX_MO + ' Mo)';
   const k = f.__k != null ? f.__k : DRV.files.indexOf(f), nomEnvoi = DRV.fichier ? DRV.fichier + (DRV.multi || DRV.files.length > 1 ? '_' + (k + 1) : '') + drvExt(f) : sansAccents(f.name).replace(/[^A-Za-z0-9._-]+/g, '-');   // jamais d'accent ni de cédille dans le nom envoyé
   const url = d.webhook + (d.webhook.includes('?') ? '&' : '?') + 'filename=' + encodeURIComponent(nomEnvoi) +
-    '&eleve=' + encodeURIComponent(DRV.eleve || '') + '&source=' + encodeURIComponent('bouton NANO') + '&mdp=' + encodeURIComponent(DRV.mdp || '') + '&groupe=' + encodeURIComponent(DRV.groupe || '');
+    '&eleve=' + encodeURIComponent(DRV.eleve || '') + '&source=' + encodeURIComponent('bouton NANO') + '&mdp=' + encodeURIComponent(DRV.mdp || '') + '&groupe=' + encodeURIComponent(DRV.groupe || '') +
+    (() => { try { const m = resumeMontage(); return m.verdict ? '&montage=' + encodeURIComponent(m.verdict) + '&detail=' + encodeURIComponent(m.detail) : ''; } catch (e) { return ''; } })();
   try {
     const payload = certutilB64(await f.arrayBuffer());
     if (DRV.annule) return 'ANNULE';
@@ -13665,7 +13698,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '2.3';
+const NANO_VERSION = '2.4';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 // lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)

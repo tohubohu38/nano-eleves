@@ -1,9 +1,6 @@
 {
-  "version": "2.3",
+  "version": "2.4",
   "nouveautes": [
-    "Le logiciel ouvert dans deux onglets : plus de travail effacé, un seul onglet travaille à la fois",
-    "Récupération : le dernier travail revient bien après une fermeture brutale (aussi dans « Emporter »)",
-    "Mes fichiers créés : renommer garde la marque « ✔ envoyé », un seul fichier écouté à la fois",
-    "Envoi de plusieurs fichiers : marques et numéros (_1, _2) gardés, même en réessayant"
+    "Envoi sur le Drive : le logiciel joint un petit résumé du montage (sons, coupes, fondus, effets) pour le tableau des profs"
   ]
 }
