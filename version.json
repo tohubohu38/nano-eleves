@@ -1,6 +1,7 @@
 {
-  "version": "2.4",
+  "version": "2.5",
   "nouveautes": [
-    "Envoi sur le Drive : le logiciel joint un petit résumé du montage (sons, coupes, fondus, effets) pour le tableau des profs"
+    "Envoi sur le Drive : le logiciel joint un petit résumé du montage (sons, coupes, fondus, effets) pour le tableau des profs",
+    "Fichier envoyé sans aucun changement : le tableau des profs indique « Monté ailleurs ? »"
   ]
 }

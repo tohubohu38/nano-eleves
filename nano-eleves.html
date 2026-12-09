@@ -10357,7 +10357,7 @@ function resumeMontage() {
   const sons = parSon.size; parSon.forEach((n) => { coupes += n - 1; });
   if (!sons) return { verdict: '', detail: '' };
   const retouches = fondus + volume + courbe + effets, score = coupes + (sons - 1) + retouches + micro * 2;
-  const verdict = score === 0 && !raccourci ? '⚠️ Tout fait' : score <= 2 ? 'Peu monté' : '✔ Monté';
+  const verdict = score === 0 && !raccourci ? '⚠️ Monté ailleurs ?' : score <= 2 ? 'Peu monté' : '✔ Monté';
   const pl = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
   const d = [pl(sons, 'son'), pl(coupes, 'coupe')];
   if (raccourci) d.push('début ou fin raccourci');
@@ -13698,7 +13698,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '2.4';
+const NANO_VERSION = '2.5';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 // lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)
