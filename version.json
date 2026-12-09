@@ -1,7 +1,7 @@
 {
-  "version": "2.5",
+  "version": "2.6",
   "nouveautes": [
-    "Envoi sur le Drive : le logiciel joint un petit résumé du montage (sons, coupes, fondus, effets) pour le tableau des profs",
-    "Fichier envoyé sans aucun changement : le tableau des profs indique « Monté ailleurs ? »"
+    "Espace profs : bouton « Vider le tableau des envois » (les fichiers du Drive ne sont jamais touchés)",
+    "Envoi sur le Drive : le logiciel joint un petit résumé du montage pour le tableau des profs"
   ]
 }

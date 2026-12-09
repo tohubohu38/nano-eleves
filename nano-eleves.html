@@ -2492,6 +2492,9 @@ window.NINO_CONFIG = {
       <section class="profsec"><h3>🔑 Mot de passe des élèves</h3>
         <p id="profmdpel" class="proftxt"></p>
         <div class="profrow"><input id="profmdpnew" class="rname" type="text" maxlength="60" autocomplete="off" placeholder="Nouveau mot de passe (vide = aucun)"><button id="profmdpok" class="rbtn blue">Changer</button></div></section>
+      <section class="profsec"><h3>🧹 Tableau des envois</h3>
+        <p class="proftxt">Efface toutes les lignes du tableau « Contrôle des envois ». Les fichiers du Drive ne sont jamais touchés : ceux déjà là ne reviendront plus dans le tableau, seuls les prochains envois s’y ajouteront.</p>
+        <button id="profvider" class="rbtn">Vider le tableau des envois</button></section>
       <section class="profsec"><h3>🎭 Ordre de passage</h3>
         <p class="proftxt">Range les inscriptions dans ton tableau et remplit « N° passage » : ordre des niveaux, classique / contemporain et solo / duo / groupe en alternance, paroles dansées à la fin et réparties entre les horaires, préférences respectées au maximum. Une copie de sauvegarde de l’onglet est faite avant.</p>
         <button id="profordre" class="rbtn send">Calculer l’ordre de passage</button>
@@ -10552,6 +10555,14 @@ $('profdatesok').addEventListener('click', () => profAction($('profdatesok'), 'd
 $('profferme').addEventListener('click', () => profAction($('profferme'), $('profferme').dataset.op, {}, $('profferme').dataset.op === 'fermer' ? '✔ Inscriptions fermées.' : '✔ Inscriptions ouvertes.'));
 $('profmdpok').addEventListener('click', () => { const n = $('profmdpnew').value.trim(); profAction($('profmdpok'), 'mdpEleves', { nouveau: n }, n ? '✔ Nouveau mot de passe des élèves : ' + n : '✔ Plus de mot de passe pour les élèves.').then((r) => { if (r.ok) $('profmdpnew').value = ''; }); });
 $('profmdpprofok').addEventListener('click', async () => { const n = $('profmdpprof').value.trim(); if (n.length < 4) return profMsg('⚠️ Au moins 4 caractères.'); const r = await profAction($('profmdpprofok'), 'mdpProf', { nouveau: n }, '✔ Ton nouveau mot de passe de prof est enregistré.'); if (r.ok) { PROF.mdp = n; $('profmdpprof').value = ''; } });
+$('profvider').addEventListener('click', async () => {
+  const b = $('profvider'), lbl = 'Vider le tableau des envois';
+  if (!b.dataset.sur) { b.dataset.sur = '1'; b.textContent = 'Sûr ? Clique encore pour tout effacer'; setTimeout(() => { delete b.dataset.sur; if (!b.disabled) b.textContent = lbl; }, 6000); return; }
+  delete b.dataset.sur; b.textContent = 'Effacement…'; b.disabled = true;
+  const r = await profCall('viderEnvois'); b.disabled = false; b.textContent = lbl;
+  if (r.ok) { profEtat(r.etat); profMsg('✔ Tableau des envois vidé (' + (r.lignes || 0) + ' ligne' + (r.lignes > 1 ? 's' : '') + ' effacée' + (r.lignes > 1 ? 's' : '') + '). Les fichiers du Drive n’ont pas bougé.', true); }
+  else profMsg('⚠️ ' + (r.erreur === 'MOT DE PASSE PROF' ? 'mot de passe prof incorrect' : r.erreur));
+});
 $('profordre').addEventListener('click', async () => {
   const b = $('profordre');
   if (!b.dataset.sur) { b.dataset.sur = '1'; b.textContent = 'Sûr ? Clique encore pour ranger le tableau'; setTimeout(() => { delete b.dataset.sur; b.textContent = 'Calculer l’ordre de passage'; }, 6000); return; }
@@ -13698,7 +13709,7 @@ document.addEventListener('pointerdown', () => editor.classList.remove('over'), 
 
 // ================= Mise à jour : Nano regarde sur GitHub s'il existe une version plus récente =================
 // version.json dans le dépôt : { "version": "1.1", "nouveautes": ["…", "…"] }. Sans Internet : rien ne se passe.
-const NANO_VERSION = '2.5';
+const NANO_VERSION = '2.6';
 const MAJ_URL = 'https://raw.githubusercontent.com/tohubohu38/nano-eleves/main/';
 const majPlusRecente = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 // lire un fichier du dépôt : d'abord par l'API de GitHub (toujours à jour), sinon par raw.githubusercontent (peut garder une ancienne copie quelques minutes)
