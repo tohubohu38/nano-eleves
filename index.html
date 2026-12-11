@@ -21,8 +21,8 @@
 <body>
 <main>
   <h1>🎵 Le logiciel de montage</h1>
-  <p>Pour monter ta musique et l’envoyer à ta prof.</p>
-  <a class="bouton" href="nano-eleves.html" download="nano-eleves.html">⬇️ Télécharger le logiciel</a>
+  <p>Le téléchargement démarre tout seul.<br>Sinon, clique sur le bouton bleu.</p>
+  <a id="dl" class="bouton" href="nano-eleves.html" download="nano-eleves.html">⬇️ Télécharger le logiciel</a>
   <ol>
     <li>Clique sur le bouton bleu : le fichier se télécharge.</li>
     <li>Ouvre-le (double-clic) avec <b>Chrome</b> ou <b>Edge</b>.</li>
@@ -31,6 +31,7 @@
   <div id="version"></div>
 </main>
 <script>
+  setTimeout(function () { document.getElementById('dl').click(); }, 400);   // téléchargement direct à l'ouverture du lien
   fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
     .then(function (v) { document.getElementById('version').textContent = 'Version ' + v.version; }).catch(function () {});
 </script>
